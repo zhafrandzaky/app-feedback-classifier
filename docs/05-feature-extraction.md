@@ -6,10 +6,10 @@ Status: selesai ditulis dan diuji lokal dengan data sintetis berukuran sama. Ang
 
 ## Pembagian data
 
-- Split stratified 80 persen latih dan 20 persen uji: `train_test_split(test_size=0.2, stratify=label, random_state=42)`.
+- Split stratified berbasis grup, sekitar 80 persen latih dan 20 persen uji: `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)`, fold pertama menjadi data uji. Grupnya adalah `clean_text`, sehingga ulasan dengan `clean_text` yang sama persis selalu berada di sisi yang sama.
 - Split dihitung satu kali pada seluruh data dan disimpan sebagai kolom `split` di `dataset_split.csv`, bersama `row_id` (nomor baris di `clean_dataset_part1.csv`). Notebook 03 dan model Part 2 memakai file ini sehingga semua model diuji pada data uji yang sama.
 - Vectorizer di-fit hanya pada data latih, lalu dipakai untuk mentransformasi data uji. Ini mencegah kebocoran informasi dari data uji.
-- Notebook mencatat jumlah ulasan uji yang `clean_text`-nya persis ada di data latih. Baris ini tidak dibuang (ulasan pendek yang sama wajar terjadi) tetapi disebut sebagai keterbatasan di laporan.
+- Notebook memeriksa bahwa tidak ada ulasan uji yang `clean_text`-nya persis ada di data latih (harus 0). Sebelum audit 30 Nov 2026, split acak biasa menghasilkan 122 ulasan uji (2,02 persen) yang teksnya sama dengan ulasan latih, sehingga skor uji sedikit terlalu optimis. Ulasan kembar tetap disimpan karena wajar terjadi, hanya tidak boleh terpecah ke latih dan uji.
 
 ## Representasi
 
