@@ -1,0 +1,234 @@
+# Changelog
+
+Catatan seluruh fitur dan perbaikan di repositori ini sejak awal proyek, dikelompokkan per tahap pipeline. Setiap entri memuat tanggal, tautan pull request (PR) dan commit, apa yang berubah, dan alasan perubahannya. Dokumen ini dapat dipakai sebagai bahan laporan dan persiapan tanya jawab.
+
+Konvensi:
+
+- Tanggal memakai tanggal commit di `main` (format `YYYY-MM-DD`).
+- Entri di setiap tahap diurutkan dari yang terbaru.
+- Angka berasal dari deskripsi PR. Angka dari uji lokal atau audit sampel ditandai demikian. Angka resmi untuk laporan tetap diambil dari Save Version di Kaggle (lihat [docs/08-kaggle-workflow.md](docs/08-kaggle-workflow.md)).
+- Perubahan berikutnya ditambahkan di bagian [Belum dirilis](#belum-dirilis) lalu dipindah ke tahap yang sesuai setelah di-merge.
+
+## Daftar isi
+
+- [Belum dirilis](#belum-dirilis)
+- [Ringkasan kronologis](#ringkasan-kronologis)
+- [Notebook 00: scraping dan pelabelan](#notebook-00-scraping-dan-pelabelan)
+- [Notebook 01: EDA dan preprocessing](#notebook-01-eda-dan-preprocessing)
+- [Notebook 02: representasi teks](#notebook-02-representasi-teks)
+- [Repositori dan dokumentasi](#repositori-dan-dokumentasi)
+
+## Belum dirilis
+
+- Dokumen ini (`CHANGELOG.md`) beserta tautannya di README dan `docs/README.md`.
+- Notebook 03 (model ML klasik) dan notebook 04 (word embedding) masih direncanakan.
+
+## Ringkasan kronologis
+
+| Tanggal | PR | Tahap | Ringkasan |
+|---|---|---|---|
+| 2026-11-27 | (langsung ke `main`) | Repo | Struktur awal, dokumentasi, skill, notebook 00 |
+| 2026-11-27 | [#1](https://github.com/zhafrandzaky/app-feedback-classifier/pull/1) | 00 | Mode run Kaggle dan sumber data otomatis |
+| 2026-11-27 | [#2](https://github.com/zhafrandzaky/app-feedback-classifier/pull/2) | Repo | Aturan laporan tautan dan langkah lanjutan |
+| 2026-11-27 | [#3](https://github.com/zhafrandzaky/app-feedback-classifier/pull/3) | 00 | Aturan label revisi 1 dan sumber ulasan relevan |
+| 2026-11-27 | [#4](https://github.com/zhafrandzaky/app-feedback-classifier/pull/4) | 00 | Aturan label revisi 2: negasi, pujian, spam |
+| 2026-11-28 | [#5](https://github.com/zhafrandzaky/app-feedback-classifier/pull/5) | 01 | Notebook EDA dan preprocessing |
+| 2026-11-28 | [#6](https://github.com/zhafrandzaky/app-feedback-classifier/pull/6) | 01 | Koreksi typo, stemming cepat, perbaikan stem |
+| 2026-11-28 | [#7](https://github.com/zhafrandzaky/app-feedback-classifier/pull/7) | 01 | Proteksi stem untuk bentuk berimbuhan |
+| 2026-11-28 | [#8](https://github.com/zhafrandzaky/app-feedback-classifier/pull/8) | 02 | Notebook representasi teks |
+| 2026-11-28 | [#9](https://github.com/zhafrandzaky/app-feedback-classifier/pull/9) | 01, 02 | Typo sering dan grafik chi-square |
+| 2026-11-28 | [#10](https://github.com/zhafrandzaky/app-feedback-classifier/pull/10) | 01 | Pembakuan bentuk lisan dan typo sisa |
+| 2026-11-28 | [#11](https://github.com/zhafrandzaky/app-feedback-classifier/pull/11) | 00, 01 | Aturan label revisi 3 dan penyatuan istilah dua kata |
+
+## Notebook 00: scraping dan pelabelan
+
+File: `notebooks/00_scraping_dataset.ipynb`. Rincian aturan ada di [docs/02-dataset.md](docs/02-dataset.md) dan [docs/03-labeling-guidelines.md](docs/03-labeling-guidelines.md).
+
+### 2026-11-28: Aturan label revisi 3 berbasis konteks
+
+PR [#11](https://github.com/zhafrandzaky/app-feedback-classifier/pull/11), commit [`803bced`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/803bced)
+
+Mengapa: audit sampel output v3 menemukan sekitar 15% salah label pada empat label selain Bug Aplikasi.
+
+Perubahan:
+
+- Negasi diperluas, sehingga "tidak pernah ada gangguan" dan "no lemot" tidak lagi dihitung sebagai keluhan. Kata `gangguan`, `down`, `kendala`, dan `masalah` ikut dinegasikan.
+- Bobot kata yang sering muncul sebagai pujian diturunkan: `skin` (item game) menjadi 1, `tema` menjadi 2, `fitur baru` menjadi 1.
+- Pemakaian teknis kata `tampilan` (`tampilan awal`, `tampilan putih`, `tampilan loading`) tidak lagi dihitung sebagai Desain Antarmuka.
+- "bukan saya yang" hanya dihitung sebagai Keamanan Aplikasi jika diikuti kata transaksi.
+- Pola Bug Aplikasi baru: aplikasi tiba-tiba keluar, serta langkah perbaikan yang sudah dicoba pengguna (`uninstall`, `install ulang`, `clear cache`).
+- Pola `Lainnya` baru (ulasan dibuang): CS sulit dihubungi, pencairan Prakerja dan bansos, verifikasi KTP atau selfie gagal, dan kata `biaya`.
+- Penyambungan awalan `di-` diperluas ke `pencet`, `klik`, `tekan`, `akses`, dan `proses`.
+
+Hasil (full run lokal pada data scraping yang sama, tanpa scraping ulang): 30.208 ulasan berlabel (Bug 18.673, Performa 5.503, Keamanan 3.541, Permintaan Fitur 1.721, Desain 770). Audit ulang 20 ulasan acak per label menemukan sekitar 8 salah label dari 100, turun dari sekitar 15%.
+
+### 2026-11-27: Aturan label revisi 2, negasi, pujian, dan spam
+
+PR [#4](https://github.com/zhafrandzaky/app-feedback-classifier/pull/4), commit [`3e8b99b`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/3e8b99b)
+
+Mengapa: cek 50 ulasan acak per label pada Save Version 2 menemukan banyak salah label. Contohnya saran non-fitur di Permintaan Fitur, pujian umum di Desain Antarmuka, kalimat bernegasi di Performa Aplikasi, dan spam copy-paste.
+
+Perubahan:
+
+- Kata keluhan setelah `tidak`, `jangan`, `minim`, atau dalam daftar setelah `bebas`, `tanpa`, `anti` diberi awalan `neg_` sehingga tidak dihitung. Contoh: "tidak lemot" tidak lagi menjadi keluhan performa.
+- Pujian umum seperti "mudah digunakan" perlu kata tampilan, menu, atau navigasi agar dihitung sebagai Desain Antarmuka.
+- `saran` saja tidak lagi cukup untuk Permintaan Fitur.
+- `Lainnya` menangkap permintaan saldo atau limit, ketersediaan per kota, akun diblokir, proses layanan lambat, dan ajakan untuk tidak memakai aplikasi.
+- Saldo yang lama masuk dan transaksi pending dipindah ke Bug Aplikasi.
+- Filter spam template: ulasan yang berbagi rangkaian 8 kata dengan minimal 10 ulasan lain dibuang (sekitar 356 ulasan).
+
+Hasil (data versi 2): 29.935 ulasan berlabel. Perkiraan ketepatan dari cek cepat 50 sampel per label naik paling besar pada Desain Antarmuka (sekitar 15/50 menjadi 41/50) dan Permintaan Fitur (sekitar 34/50 menjadi 43/50). Save Version 3 dengan aturan ini menjadi dataset Kaggle `app-feedback-ewallet-reviews` (29.935 baris).
+
+### 2026-11-27: Aturan label revisi 1 dan sumber ulasan relevan
+
+PR [#3](https://github.com/zhafrandzaky/app-feedback-classifier/pull/3), commit [`a0f3d6f`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/a0f3d6f), [`34d2ce7`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/34d2ce7), [`d0436b2`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/d0436b2)
+
+Mengapa: Save Version 1 (151.850 ulasan mentah) hanya menghasilkan 347 Desain Antarmuka dan 462 Permintaan Fitur, karena kedua jenis masukan ini jarang ada di ulasan terbaru. Pola Permintaan Fitur yang lama juga terlalu longgar.
+
+Perubahan:
+
+- Sumber kedua `Sort.MOST_RELEVANT` (8.000 ulasan per bintang per aplikasi) disimpan ke `scraped_reviews_relevant.csv` dan digabung dengan ulasan terbaru berdasarkan `review_id`. `raw_dataset.csv` mendapat kolom `source`.
+- Permintaan Fitur wajib menyebut fitur, menu, opsi, atau kata kerja seperti "ditambahkan". Pola lama ("semoga bisa membantu") memberi banyak label yang salah.
+- Desain Antarmuka mendapat pola kemudahan pemakaian, iklan yang mengganggu, ukuran tulisan, dan tema.
+- Bug Aplikasi mendapat pola "tidak bisa diakses", "layar putih", dan "tidak muncul", termasuk urutan kata terbalik.
+- Label bantu `Lainnya` diperluas (biaya, paylater, promo, upgrade akun, komentar soal bintang, teks berbahasa Inggris) agar ulasan di luar lima label dibuang.
+- Normalisasi menyambung awalan `di` yang terpisah dan melepas akhiran `-nya`. `MIN_WORDS` turun dari 5 menjadi 3.
+
+Hasil (run lokal mode Batch): 33.952 ulasan berlabel, dengan Desain Antarmuka 3.014 dan Permintaan Fitur 2.393.
+
+### 2026-11-27: Mode run Kaggle dan sumber data otomatis
+
+PR [#1](https://github.com/zhafrandzaky/app-feedback-classifier/pull/1), commit [`10b5772`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/10b5772)
+
+Mengapa: flag `SCRAPE` manual harus diganti antara Run All dan Save Version, sehingga mudah lupa dan hasil tidak konsisten.
+
+Perubahan:
+
+- Mode dibaca dari `KAGGLE_KERNEL_RUN_TYPE`: `Interactive` menjalankan smoke test (200 ulasan per bintang per aplikasi), `Batch` (Save Version) menjalankan scraping penuh.
+- Jika `scraped_reviews_all.csv` sudah ada sebagai Input, file itu dipakai dan scraping dilewati. File disalin ke Output agar setiap versi dapat menjadi Kaggle Dataset.
+- Pesan galat yang jelas jika scraping dibutuhkan tetapi Internet mati.
+- Konvensi ini dicatat di `CLAUDE.md`, `docs/08-kaggle-workflow.md`, dan skill `kaggle-nlp-notebook` untuk notebook berikutnya.
+
+### 2026-11-27: Versi awal
+
+Commit [`15a7799`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/15a7799)
+
+Notebook 00 pertama: scraping ulasan Google Play DANA, GoPay, OVO, dan ShopeePay, lalu pelabelan berbasis kata kunci berbobot.
+
+## Notebook 01: EDA dan preprocessing
+
+File: `notebooks/01_eda_preprocessing.ipynb`. Rincian tahap ada di [docs/04-preprocessing.md](docs/04-preprocessing.md).
+
+### 2026-11-28: Penyatuan istilah dua kata dan sisa slang
+
+PR [#11](https://github.com/zhafrandzaky/app-feedback-classifier/pull/11), commit [`14c613f`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/14c613f)
+
+Mengapa: audit output v3 menemukan `top up` dan `topup` belum seragam, sehingga satu konsep terpecah menjadi dua fitur. Audit yang sama menemukan sisa slang dan dua hasil stem yang mengubah makna.
+
+Perubahan:
+
+- `PHRASES` menyatukan istilah dua kata menjadi satu token: `top up` menjadi `topup`, `log in` menjadi `login`, `customer service` menjadi `cs`.
+- Sekitar 65 entri SLANG baru, terutama akhiran `-in` dan singkatan. Kamus SLANG berisi 503 entri.
+- Token sisa `ng` dan `ngg` dibuang.
+- Stem diperbaiki: `bersihkan` sebelumnya menjadi `sih`, dan `mengaku` sebelumnya menjadi `aku`.
+
+Hasil (full run lokal): 30.184 baris tanpa `clean_text` kosong. Token `topup` muncul 3.941 kali, sedangkan `top` yang tersisa sendiri hanya 86. Kosakata 11.034 kata.
+
+### 2026-11-28: Pembakuan bentuk lisan dan typo sisa
+
+PR [#10](https://github.com/zhafrandzaky/app-feedback-classifier/pull/10), commit [`da1bf48`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/da1bf48)
+
+Mengapa: audit output Kaggle v4 menemukan bentuk lisan, singkatan, dan typo yang masih sering muncul di `clean_text`. Satu temuan penting: Sastrawi memotong `sebelum` menjadi `belum`, sehingga kata itu berubah menjadi negasi (282 kemunculan).
+
+Perubahan:
+
+- Sekitar 125 entri SLANG untuk bentuk lisan dan singkatan, misalnya `nyangkut` menjadi `tersangkut`, `ngasih` menjadi `kasih`, `nyoba` menjadi `coba`, `sja` menjadi `saja`, `kmrn` menjadi `kemarin`.
+- Sekitar 45 pasangan `TYPO_MANUAL`, misalnya `ttap`, `toup`, `apdate`.
+- `TYPO_IGNORE` untuk bentuk lisan yang ternyata dikoreksi ke kata lain (`ngalahin` sempat menjadi `ngalamin`).
+- `STEM_PROTECT` untuk `sebelum` dan `mengerti`.
+
+Hasil (full run lokal, dibanding Kaggle v4): 3.859 baris `clean_text` berubah dan semuanya pembakuan yang dimaksud. Kolom lain identik. Kosakata turun dari 11.259 menjadi 11.050.
+
+### 2026-11-28: Koreksi typo yang sering muncul
+
+PR [#9](https://github.com/zhafrandzaky/app-feedback-classifier/pull/9), commit [`5b37742`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/5b37742)
+
+Mengapa: typo seperti `tida` (25 kali), `sring`, dan `applikasi` muncul lebih dari 10 kali, sehingga lolos dari syarat frekuensi koreksi otomatis yang hanya menyasar kata langka.
+
+Perubahan: sekitar 60 pasangan yang sudah diperiksa ditambahkan ke `TYPO_MANUAL`. Pasangan yang ambigu (`sma`, `back`, `date`, `mail`) sengaja tidak dimasukkan.
+
+Hasil (full run lokal, dibanding Kaggle v3): 983 baris `clean_text` berubah. Token `tida`, `tdak`, `sring`, `applikasi`, dan `transper` menjadi 0.
+
+### 2026-11-28: Proteksi stem untuk bentuk berimbuhan
+
+PR [#7](https://github.com/zhafrandzaky/app-feedback-classifier/pull/7), commit [`f5a70b9`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/f5a70b9)
+
+Mengapa: pemeriksaan output Save Version 2 menemukan `lemotnya` di-stem menjadi `lot` (40 ulasan) dan `pemasukan` menjadi `pasu` (19 ulasan). `STEM_PROTECT` hanya melindungi bentuk dasar.
+
+Perubahan: `STEM_PROTECT` juga berlaku untuk bentuk berimbuhan sederhana (`-nya`, `-lah`, `-kah`, `se-`, `ter-`), dan `pemasukan` dipetakan ke `masuk`.
+
+Hasil: 195 baris `clean_text` berubah, semuanya perbaikan. Token `lot` dan `pasu` menjadi 0.
+
+### 2026-11-28: Koreksi typo, stemming cepat, dan perbaikan stem
+
+PR [#6](https://github.com/zhafrandzaky/app-feedback-classifier/pull/6), commit [`df0ddd3`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/df0ddd3), [`1162d93`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/1162d93)
+
+Mengapa: Save Version 1 membutuhkan 854 detik untuk stemming, typo pengguna masih lolos, dan beberapa hasil stem Sastrawi mengubah makna kata.
+
+Perubahan:
+
+- Tahap baru koreksi typo: kata langka yang tidak dikenal diganti kata sering yang paling mirip menurut jarak edit OSA (`rapidfuzz`). Pengamannya: kamus kata dasar Sastrawi, stopword, daftar istilah domain, huruf pertama sama, kata tujuan minimal 10 kali lebih sering, dan hanya satu kandidat terbaik. Ditambah `TYPO_MANUAL` dan `TYPO_IGNORE`, serta output `typo_corrections.csv`.
+- Kamus kata dasar Sastrawi diubah dari list menjadi set. Hasil stem identik, dan waktu stemming full run turun ke di bawah 1 detik, sehingga `multiprocessing` dihapus.
+- Stem yang mengubah makna diperbaiki dengan stopword, `STEM_PROTECT`, dan `STEM_OVERRIDE`. Contoh: `melakukan` (sebelumnya `laku`), `menarik` (sebelumnya `tarik`), `berikan` (sebelumnya `ikan`), `memasukan` (sebelumnya `pasu`), `penarikan` (sebelumnya `tari`).
+- Akhiran `-nya` pada kata serapan dilepas (`fiturnya`, `servernya`).
+- Kamus SLANG diperluas menjadi sekitar 310 entri, dan koreksi typo ikut menyasar kata slang (`gimna` menjadi `gimana` lalu `bagaimana`).
+
+### 2026-11-28: Versi awal notebook 01
+
+PR [#5](https://github.com/zhafrandzaky/app-feedback-classifier/pull/5), commit [`e3cd3f6`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/e3cd3f6)
+
+Isi: dedup ulasan hampir kembar (24 baris), EDA (distribusi label, label per aplikasi, rating, panjang ulasan, ciri noise), lalu `clean_text` melalui case folding, regex cleaning, normalisasi slang, tokenisasi, stopword dengan negasi dipertahankan, dan stemming Sastrawi. Output `clean_dataset_part1.csv` beserta tabel dan grafik laporan. Save Version 1 di Kaggle menghasilkan 29.911 baris.
+
+## Notebook 02: representasi teks
+
+File: `notebooks/02_text_representation.ipynb`. Rincian ada di [docs/05-feature-extraction.md](docs/05-feature-extraction.md).
+
+### 2026-11-28: Grafik term pembeda memakai skor chi-square
+
+PR [#9](https://github.com/zhafrandzaky/app-feedback-classifier/pull/9), commit [`179f920`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/179f920)
+
+Mengapa: batang grafik menampilkan rata-rata TF-IDF, padahal urutan term mengikuti chi-square, sehingga panjang batang tidak sesuai peringkat.
+
+Perubahan: grafik menampilkan skor chi-square, setiap batang diberi angka, dan label sumbu diperjelas.
+
+### 2026-11-28: Versi awal notebook 02
+
+PR [#8](https://github.com/zhafrandzaky/app-feedback-classifier/pull/8), commit [`5f5faf5`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/5f5faf5)
+
+Isi:
+
+- Split stratified 80/20 (`random_state=42`) disimpan di `dataset_split.csv`, agar notebook 03 dan Part 2 memakai data uji yang sama. Vectorizer hanya di-fit pada data latih untuk mencegah kebocoran data.
+- Tiga representasi: Bag of Words, TF-IDF kata (unigram dan bigram), dan TF-IDF char n-gram (`char_wb`, 3 sampai 5 huruf). Char n-gram dipilih sebagai lapisan kedua penanganan typo.
+- Isi laporan: jumlah fitur, contoh matriks sparse, nilai IDF, uji ketahanan typo, tabel perbandingan, term teratas per label, proyeksi 2D, serta kelebihan dan kekurangan.
+- Parameter vectorizer disimpan di `representation_config.json`.
+
+## Repositori dan dokumentasi
+
+### 2026-11-27: Aturan laporan setelah push atau merge
+
+PR [#2](https://github.com/zhafrandzaky/app-feedback-classifier/pull/2), commit [`a53f185`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/a53f185)
+
+Setiap push atau merge wajib dilaporkan dengan tautan langsung (PR, commit, atau file) dan langkah lanjutan bernomor, agar anggota tim tahu apa yang perlu dicek berikutnya.
+
+### 2026-11-27: Struktur awal proyek
+
+Commit [`15a7799`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/15a7799)
+
+- Struktur folder untuk notebook Part 1 dan aplikasi Part 2.
+- `README.md` dan `CLAUDE.md` berisi aturan commit, larangan emoji, dan aturan notebook.
+- Dokumentasi `docs/01` sampai `docs/12`: gambaran proyek, dataset, pedoman pelabelan, pipeline, rencana Part 2, tim, kontribusi, dan deliverables.
+- Skill di `.claude/skills/`: konvensi repo, notebook Kaggle, preprocessing, evaluasi klasifikasi, dan UI/UX.
+
+### Dokumentasi pendamping setiap perubahan
+
+Setiap PR di atas juga memperbarui dokumen terkait di `docs/`. Commit dokumentasinya: [`af166f3`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/af166f3), [`89f0c48`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/89f0c48), [`1f999f8`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/1f999f8), [`28d435d`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/28d435d), [`a351e81`](https://github.com/zhafrandzaky/app-feedback-classifier/commit/a351e81).

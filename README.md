@@ -55,6 +55,8 @@ app-feedback-classifier/
 
 Penjelasan tiap tahap ada di [docs/](docs/README.md).
 
+Riwayat fitur dan perbaikan per tahap, beserta alasannya, ada di [CHANGELOG.md](CHANGELOG.md).
+
 ## Cara menjalankan
 
 Semua notebook dirancang untuk Kaggle.

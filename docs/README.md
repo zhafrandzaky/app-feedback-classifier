@@ -32,6 +32,8 @@ Dokumentasi teknis dan non-teknis untuk proyek App Feedback Classifier, Kelompok
 
 Tenggat Part 1: 2 Desember 2026.
 
+Riwayat perubahan per tahap ada di [CHANGELOG.md](../CHANGELOG.md).
+
 ## Konvensi dokumen
 
 - Ditulis dalam Bahasa Indonesia baku.
