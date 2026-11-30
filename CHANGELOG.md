@@ -12,6 +12,7 @@ Konvensi:
 ## Daftar isi
 
 - [Belum dirilis](#belum-dirilis)
+- [Angka resmi Kaggle](#angka-resmi-kaggle)
 - [Ringkasan kronologis](#ringkasan-kronologis)
 - [Notebook 00: scraping dan pelabelan](#notebook-00-scraping-dan-pelabelan)
 - [Notebook 01: EDA dan preprocessing](#notebook-01-eda-dan-preprocessing)
@@ -20,8 +21,43 @@ Konvensi:
 
 ## Belum dirilis
 
-- Dokumen ini (`CHANGELOG.md`) beserta tautannya di README dan `docs/README.md`.
-- Notebook 03 (model ML klasik) dan notebook 04 (word embedding) masih direncanakan.
+### Audit menyeluruh notebook 00 sampai 02 (30 Nov 2026)
+
+Branch `fix/full-audit`. Mengapa: sebelum dataset split dibuat dan notebook 03 dimulai, seluruh output resmi hari ini (notebook 00 v4, notebook 01 v6, notebook 02 v4) diaudit sekali secara menyeluruh agar tidak perlu menjalankan ulang Kaggle berkali-kali.
+
+Notebook 00, aturan label revisi 4 (rincian di [docs/03-labeling-guidelines.md](docs/03-labeling-guidelines.md)):
+
+- Audit 30 sampai 40 ulasan acak per label dari output v4 menemukan salah label sistematis pada empat label minoritas: kode masuk OVO (`kode security`) terbaca sebagai Keamanan, transfer atau top up gagal terbaca sebagai pembobolan, `tambah` dalam arti "makin" dan kalimat pujian ("fitur yang disediakan") terbaca sebagai Permintaan Fitur, keluhan biaya dan layanan lambat terbaca sebagai Desain atau Performa, serta aplikasi yang kembali sendiri ke menu utama terbaca sebagai Desain.
+- Setiap pola diperbaiki dengan pola baru atau batasan konteks, ditambah aturan kata pertentangan: ulasan "X bagus, tapi Y" dibuang jika bagian setelah `tapi` mengarah ke label lain.
+- Dari 533 ulasan label minoritas yang dibuang revisi ini, cek 30 sampel acak: 22 memang salah label, 3 sebenarnya benar, 5 ambigu.
+- Full run lokal mode Batch pada data scraping yang sama: 31.082 berlabel (Bug 20.065, Performa 5.407, Keamanan 3.252, Permintaan Fitur 1.621, Desain 737). Cek akhir 30 ulasan acak per label: Bug 1/30, Performa 4/30, Keamanan 4/30, Permintaan Fitur 6/30, Desain 4/30. Sisa kesalahan membutuhkan pemahaman konteks (perbandingan dengan aplikasi lain, fitur yang belum tersedia untuk akun tertentu, ulasan dua topik) dan dicatat sebagai keterbatasan.
+
+Notebook 01:
+
+- `DIANA` (asisten virtual DANA) sebelumnya di-stem menjadi `ana` (211 kemunculan), sekarang dilindungi.
+- `PHRASES` diperluas: `log out`, `go pay`, `shopee pay`, `e wallet`, `e money`, `force close`, `security code`, `pop up`, `customer care`, dan lainnya. Sebelumnya potongan seperti `wallet` (386), `pay` (320), `out` (164), dan `code` (205) tersisa sendirian. `PHRASES` juga diterapkan ulang setelah koreksi typo.
+- SLANG bertambah 7 entri (`kasi`, `masak`, `tu`, `lu`, `lo`, `elu`, `loe`) menjadi 510, dan seruan `ah`, `oi`, `hm`, `ih`, `ha`, `wkwk` menjadi stopword.
+- Full run lokal: 31.058 baris (24 hampir kembar dibuang), kosakata `clean_text` 11.159, typo 2.872 pasangan (2.746 otomatis, 126 manual), 7.417 kata diganti.
+
+Notebook 02:
+
+- Split diganti dari `train_test_split` menjadi `StratifiedGroupKFold` dengan grup `clean_text`. Sebelumnya 122 ulasan uji (2,02 persen) memiliki `clean_text` yang sama persis dengan ulasan latih, sehingga skor uji sedikit terlalu optimis. Sekarang 0, dan notebook menghentikan run jika ada yang bocor.
+- Full run lokal: latih 24.846, uji 6.212 (20,0 persen), fitur kata 40.024, fitur char 16.405.
+
+Rencana: notebook 03 (model ML klasik) dan notebook 04 (word embedding).
+
+## Angka resmi Kaggle
+
+Angka yang sudah diverifikasi dengan mengunduh output Save Version (identik byte dengan full run lokal, kecuali kolom waktu fitting).
+
+| Tanggal | Notebook dan versi | Hasil | Dataset Kaggle |
+|---|---|---|---|
+| 2026-11-30 | 00, v4 "v4 label context" (aturan revisi 3) | 30.208 berlabel: Bug 18.673, Performa 5.503, Keamanan 3.541, Permintaan Fitur 1.721, Desain 770. Ulasan mentah 151.850 terbaru dan 151.850 relevan | `app-feedback-ewallet-reviews` versi 2 |
+| 2026-11-30 | 01, v6 "v6 label context" | 30.184 baris: Bug 18.657, Performa 5.500, Keamanan 3.536, Permintaan Fitur 1.721, Desain 770. SLANG 503, typo 2.808 pasangan (2.682 otomatis, 126 manual), 7.230 kata diganti, kosakata 47.663 menjadi 11.034 | `app-feedback-ewallet-clean` versi baru |
+| 2026-11-30 | 02, v4 | Latih 24.147, uji 6.037 (split acak, 122 ulasan uji kembar dengan latih), fitur kata 39.379, fitur char 16.296 | Belum dibuat (ditunda karena audit di atas) |
+| 2026-11-28 | 00, v3 (aturan revisi 2) | 29.935 berlabel | `app-feedback-ewallet-reviews` versi 1 |
+
+Angka hasil audit 30 Nov 2026 di atas masih angka full run lokal dan menjadi resmi setelah Save Version berikutnya.
 
 ## Ringkasan kronologis
 
@@ -39,6 +75,7 @@ Konvensi:
 | 2026-11-28 | [#9](https://github.com/zhafrandzaky/app-feedback-classifier/pull/9) | 01, 02 | Typo sering dan grafik chi-square |
 | 2026-11-28 | [#10](https://github.com/zhafrandzaky/app-feedback-classifier/pull/10) | 01 | Pembakuan bentuk lisan dan typo sisa |
 | 2026-11-28 | [#11](https://github.com/zhafrandzaky/app-feedback-classifier/pull/11) | 00, 01 | Aturan label revisi 3 dan penyatuan istilah dua kata |
+| 2026-11-30 | [#12](https://github.com/zhafrandzaky/app-feedback-classifier/pull/12) | Repo | Changelog ini |
 
 ## Notebook 00: scraping dan pelabelan
 

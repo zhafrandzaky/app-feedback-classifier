@@ -57,7 +57,9 @@ Pelabelan otomatis berbasis kata kunci berbobot, lalu diperiksa manual per label
 - Kolom kanan adalah aturan revisi 2 pada `scraped_reviews_all.csv` dan `scraped_reviews_relevant.csv` versi 2, dijalankan di luar Kaggle (194.759 ulasan setelah filter awal termasuk buang spam template). Angka resmi menunggu Save Version berikutnya.
 - Revisi 2 sengaja mengurangi jumlah demi kebersihan label: pujian umum "mudah digunakan" tidak lagi masuk Desain Antarmuka, saran non-fitur (saldo, limit, biaya admin) dan ajakan "jangan pakai" tidak lagi masuk Permintaan Fitur, dan sekitar 350 ulasan spam template dibuang.
 - Revisi 3 (28 Nov 2026) memperbaiki pola salah label yang ditemukan pada data versi 3 (lihat [03-labeling-guidelines.md](03-labeling-guidelines.md)). Simulasi lokal pada data scraping yang sama: 30.208 berlabel (Bug 18.673, Performa 5.503, Keamanan 3.541, Permintaan Fitur 1.721, Desain 770). Angka resmi menunggu Save Version notebook 00 berikutnya.
-- Ketidakseimbangan (Bug sekitar 24 kali Desain) ditangani di notebook 03 dengan `class_weight='balanced'` dan metrik macro.
+- Save Version 4 notebook 00 ("v4 label context", 30 Nov 2026) dengan aturan revisi 3 menghasilkan 30.208 berlabel, identik dengan simulasi lokal. Versi ini menjadi versi kedua dataset Kaggle `app-feedback-ewallet-reviews`.
+- Revisi 4 (audit 30 Nov 2026) memperbaiki pola salah label yang masih ditemukan pada output versi 4 (lihat [03-labeling-guidelines.md](03-labeling-guidelines.md)). Full run lokal mode Batch pada data scraping yang sama: 31.082 berlabel (Bug 20.065, Performa 5.407, Keamanan 3.252, Permintaan Fitur 1.621, Desain 737). Bug bertambah karena transfer dan top up gagal yang sebelumnya terbaca sebagai pembobolan atau dibuang sekarang dikenali. Angka resmi menunggu Save Version 5 notebook 00.
+- Ketidakseimbangan (Bug sekitar 27 kali Desain) ditangani di notebook 03 dengan `class_weight='balanced'` dan metrik macro.
 
 ## Berkas dan skema
 
