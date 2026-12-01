@@ -4,4 +4,4 @@ Artefak model terlatih (`.joblib`, `.pkl`, `.model`, bobot Transformer) disimpan
 
 | Model | Notebook | Tautan |
 |---|---|---|
-| Pipeline ML klasik terbaik (`best_model.joblib`, vectorizer + model) | `03_classical_ml.ipynb` | Output Save Version notebook Kaggle `03-ml-classification-app-feedback` (belum dijalankan) |
+| Pipeline ML klasik terbaik (`best_model.joblib`, vectorizer + model) | `03_classical_ml.ipynb` | Output Save Version v1 notebook Kaggle `03-ml-classification-app-feedback` (Linear SVM + TF-IDF kata, 2,59 MB, scikit-learn 1.6.1) |

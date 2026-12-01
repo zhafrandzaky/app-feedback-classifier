@@ -48,14 +48,25 @@ Rencana: notebook 03 (model ML klasik) dan notebook 04 (word embedding).
 
 ### Notebook 03: model ML klasik (1 Des 2026)
 
-PR belum di-merge. Mengapa: tahap wajib Part 1 berikutnya setelah dataset split resmi dibuat.
+[PR #15](https://github.com/zhafrandzaky/app-feedback-classifier/pull/15), di-merge 2026-12-01 ([39917e1](https://github.com/zhafrandzaky/app-feedback-classifier/commit/39917e1)). Mengapa: tahap wajib Part 1 berikutnya setelah dataset split resmi dibuat.
 
 - Notebook baru `notebooks/03_classical_ml.ipynb` (Kaggle `03-ml-classification-app-feedback`) dengan Input `app-feedback-ewallet-split`.
 - Membaca kolom `split` dari `dataset_split.csv` dan parameter vectorizer dari `representation_config.json`, tanpa menghitung ulang split, sehingga data uji sama persis dengan notebook 02 apa pun versi scikit-learn-nya.
 - 12 kombinasi: Multinomial Naive Bayes, Linear SVM, Logistic Regression, dan Random Forest pada BoW, TF-IDF kata, dan TF-IDF char n-gram, ditambah baseline mayoritas.
 - Ketidakseimbangan ditangani dengan bobot kelas tanpa downsampling: `class_weight='balanced'` untuk SVM, LR, dan RF, serta `sample_weight` seimbang untuk Naive Bayes. Ada pembanding dengan dan tanpa bobot.
 - Evaluasi: accuracy, precision, recall, F1 (macro, weighted, per label) dengan F1 macro sebagai metrik utama, confusion matrix, fitur pemicu per label, pasangan label yang tertukar, contoh salah klasifikasi, validasi silang 5 lipatan model terbaik, dan analisis tertulis termasuk keterbatasan sekitar 7 persen label keliru.
-- Diuji lokal dengan data tiruan berukuran sama (31.058 baris) pada scikit-learn 1.5.2, 1.6.1, 1.7.2, dan 1.9.1: smoke test sekitar 10 detik, full run sekitar 1,5 menit. Angka resmi menunggu Save Version.
+- Diuji lokal dengan data tiruan berukuran sama (31.058 baris) pada scikit-learn 1.5.2, 1.6.1, 1.7.2, dan 1.9.1: smoke test sekitar 10 detik, full run sekitar 1,5 menit.
+- Save Version v1 (`scriptVersionId` 376636986) selesai sekitar 5 menit tanpa error; angka resmi di tabel [Angka resmi Kaggle](#angka-resmi-kaggle).
+
+### Hasil resmi notebook 03 dan analisis berbasis hasil (1 Des 2026)
+
+PR belum di-merge. Mengapa: output v1 sudah diunduh dan diverifikasi (F1 macro dan accuracy ke-12 kombinasi dihitung ulang dari `test_predictions.csv` dan cocok dengan `model_results.csv`), sehingga angka resmi dapat dicatat dan penafsiran di notebook disesuaikan dengan hasil nyata.
+
+- Bagian 14 notebook ditulis ulang berdasarkan hasil v1: Linear SVM terbaik di ketiga representasi, BoW sedikit lebih baik daripada TF-IDF untuk Logistic Regression (berbeda dari dugaan awal), char n-gram paling rendah untuk model linear, Random Forest condong ke Bug Aplikasi, dan Naive Bayes dengan bobot seimbang terlalu sering menebak label kecil.
+- Bagian 14.2 baru: dugaan penyebab untuk sepuluh contoh salah klasifikasi. Empat kesalahan model, empat ambigu atau dua topik, dan dua lebih tepat diprediksi model daripada labelnya.
+- Bagian 14.3 menegaskan keterbatasan: model terbaik hanya salah sekitar 2 persen, lebih kecil dari perkiraan 7 persen salah label, sehingga model ikut meniru label keliru dan akurasi terhadap label manusia kemungkinan lebih rendah.
+- Hanya sel markdown yang berubah; kode dan output sama dengan v1.
+- `docs/06-classical-ml.md` berisi tabel hasil lengkap untuk laporan.
 
 ## Angka resmi Kaggle
 
@@ -66,6 +77,7 @@ Angka yang sudah diverifikasi dengan mengunduh output Save Version.
 | 2026-12-01 | 00, v5 "v5 audit" (aturan revisi 4) | 31.082 berlabel: Bug 20.065, Performa 5.407, Keamanan 3.252, Permintaan Fitur 1.621, Desain 737 | `app-feedback-ewallet-reviews` versi baru |
 | 2026-12-01 | 01, v7 "v7 audit" | 31.058 baris: Bug 20.049, Performa 5.404, Keamanan 3.247, Permintaan Fitur 1.621, Desain 737. SLANG 510, typo 2.872 pasangan (2.746 otomatis, 126 manual), 7.417 kata diganti, kosakata 48.579 menjadi 11.159 | `app-feedback-ewallet-clean` versi baru |
 | 2026-12-01 | 02, v5 "v5 group split" | Latih 24.853, uji 6.205 (`StratifiedGroupKFold`, 0 ulasan uji kembar dengan latih), fitur kata 39.967, fitur char 16.375 | `app-feedback-ewallet-split` (dibuat dari output ini) |
+| 2026-12-01 | 03, v1 (`scriptVersionId` 376636986, scikit-learn 1.6.1) | Terbaik Linear SVM + TF-IDF kata: F1 macro 0,9647, accuracy 0,9805, 121 salah dari 6.205. CV 5 fold F1 macro 0,9578 +/- 0,0055. Representasi terbaik tiap model: Logistic Regression BoW 0,9529, Random Forest char 0,9083, Naive Bayes BoW 0,8714. Baseline mayoritas accuracy 0,6522, F1 macro 0,1579 | Output notebook (belum dijadikan dataset) |
 | 2026-11-30 | 00, v4 "v4 label context" (aturan revisi 3) | 30.208 berlabel: Bug 18.673, Performa 5.503, Keamanan 3.541, Permintaan Fitur 1.721, Desain 770. Ulasan mentah 151.850 terbaru dan 151.850 relevan | `app-feedback-ewallet-reviews` versi 2 |
 | 2026-11-30 | 01, v6 "v6 label context" | 30.184 baris: Bug 18.657, Performa 5.500, Keamanan 3.536, Permintaan Fitur 1.721, Desain 770. SLANG 503, typo 2.808 pasangan (2.682 otomatis, 126 manual), 7.230 kata diganti, kosakata 47.663 menjadi 11.034 | `app-feedback-ewallet-clean` versi baru |
 | 2026-11-30 | 02, v4 | Latih 24.147, uji 6.037 (split acak, 122 ulasan uji kembar dengan latih), fitur kata 39.379, fitur char 16.296 | Belum dibuat (ditunda karena audit di atas) |
@@ -91,6 +103,7 @@ Output notebook 00 v5 dan 01 v7 identik byte dengan full run lokal. Output noteb
 | 2026-11-28 | [#11](https://github.com/zhafrandzaky/app-feedback-classifier/pull/11) | 00, 01 | Aturan label revisi 3 dan penyatuan istilah dua kata |
 | 2026-11-30 | [#12](https://github.com/zhafrandzaky/app-feedback-classifier/pull/12) | Repo | Changelog ini |
 | 2026-12-01 | [#13](https://github.com/zhafrandzaky/app-feedback-classifier/pull/13) | 00, 01, 02 | Audit menyeluruh: label revisi 4, istilah dua kata, split berbasis grup |
+| 2026-12-01 | [#15](https://github.com/zhafrandzaky/app-feedback-classifier/pull/15) | 03 | Notebook model ML klasik |
 
 ## Notebook 00: scraping dan pelabelan
 

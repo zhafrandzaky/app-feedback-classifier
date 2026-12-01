@@ -2,7 +2,7 @@
 
 Notebook: `notebooks/03_classical_ml.ipynb`, nama Kaggle `03-ml-classification-app-feedback`.
 
-Status: selesai ditulis, diuji lokal dengan data tiruan (scikit-learn 1.5.2, 1.6.1, 1.7.2, dan 1.9.1). Angka resmi menunggu Save Version di Kaggle.
+Status: selesai. Angka resmi dari Save Version v1 (`scriptVersionId` 376636986, scikit-learn 1.6.1, 1 Des 2026), output diunduh dan diverifikasi.
 
 ## Input
 
@@ -75,8 +75,79 @@ Sesuai keputusan kelompok, data tidak di-downsample. Bobot kelas dihitung dengan
 
 ## Waktu jalan
 
-Uji lokal 4 CPU dengan data tiruan berukuran sama (31.058 baris): smoke test sekitar 10 detik, full run sekitar 1,5 menit. Random Forest pada char n-gram adalah langkah terlama. Data asli memiliki ulasan lebih panjang sehingga full run di Kaggle diperkirakan beberapa menit.
+Save Version v1 di Kaggle: sekitar 5 menit. Random Forest adalah langkah terlama (52 sampai 73 detik per representasi); Linear SVM paling cepat (1,4 sampai 7 detik).
 
-## Hasil
+## Hasil (Save Version v1)
 
-Diisi setelah Save Version di Kaggle, lengkap dengan nomor versinya.
+Data latih 24.853, uji 6.205, 0 ulasan uji bocor ke latih. Tidak ada peringatan konvergensi.
+
+### F1 macro seluruh kombinasi
+
+| Model | BoW | TF-IDF kata | TF-IDF char n-gram |
+|---|---:|---:|---:|
+| Linear SVM | 0,9604 | **0,9647** | 0,9389 |
+| Logistic Regression | 0,9529 | 0,9465 | 0,9159 |
+| Random Forest | 0,9043 | 0,9042 | 0,9083 |
+| Multinomial Naive Bayes | 0,8714 | 0,8554 | 0,8267 |
+
+Baseline mayoritas: accuracy 0,6522, F1 macro 0,1579.
+
+### Representasi terbaik setiap model
+
+| Model | Representasi | Accuracy | Precision macro | Recall macro | F1 macro | F1 weighted | Waktu latih |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Linear SVM | TF-IDF kata | 0,9805 | 0,9670 | 0,9626 | 0,9647 | 0,9805 | 1,4 dtk |
+| Logistic Regression | BoW | 0,9745 | 0,9454 | 0,9606 | 0,9529 | 0,9746 | 6,8 dtk |
+| Random Forest | TF-IDF char | 0,9494 | 0,9298 | 0,8886 | 0,9083 | 0,9487 | 52,3 dtk |
+| Multinomial Naive Bayes | BoW | 0,9207 | 0,8403 | 0,9095 | 0,8714 | 0,9221 | 1,0 dtk |
+
+### Model terbaik per label (Linear SVM + TF-IDF kata)
+
+| Label | Precision | Recall | F1 | Support |
+|---|---:|---:|---:|---:|
+| Permintaan Fitur | 0,9813 | 0,9517 | 0,9663 | 331 |
+| Bug Aplikasi | 0,9862 | 0,9901 | 0,9882 | 4.047 |
+| Desain Antarmuka | 0,9281 | 0,9416 | 0,9348 | 137 |
+| Performa Aplikasi | 0,9748 | 0,9711 | 0,9729 | 1.037 |
+| Keamanan Aplikasi | 0,9646 | 0,9587 | 0,9616 | 653 |
+| Macro | 0,9670 | 0,9626 | 0,9647 | 6.205 |
+
+Validasi silang 5 fold di data latih: F1 macro 0,9578 +/- 0,0055 (rentang 0,9513 sampai 0,9661), accuracy 0,9769 +/- 0,0036.
+
+### Confusion matrix model terbaik
+
+| Asli \ Prediksi | Permintaan Fitur | Bug Aplikasi | Desain Antarmuka | Performa Aplikasi | Keamanan Aplikasi |
+|---|---:|---:|---:|---:|---:|
+| Permintaan Fitur | 315 | 5 | 6 | 0 | 5 |
+| Bug Aplikasi | 0 | 4.007 | 2 | 25 | 13 |
+| Desain Antarmuka | 1 | 5 | 129 | 0 | 2 |
+| Performa Aplikasi | 1 | 25 | 1 | 1.007 | 3 |
+| Keamanan Aplikasi | 4 | 21 | 1 | 1 | 626 |
+
+Pasangan paling sering tertukar: Bug dan Performa (25 ke setiap arah), lalu Keamanan diprediksi Bug (21, atau 3,2 persen dari Keamanan).
+
+### Pengaruh `class_weight`
+
+| Model | Bobot | F1 macro | Recall Permintaan Fitur | Recall Bug | Recall Desain | Recall Performa | Recall Keamanan |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Linear SVM, TF-IDF kata | tanpa | 0,9614 | 0,9396 | 0,9936 | 0,9197 | 0,9614 | 0,9464 |
+| Linear SVM, TF-IDF kata | balanced | 0,9647 | 0,9517 | 0,9901 | 0,9416 | 0,9711 | 0,9587 |
+| Logistic Regression, BoW | tanpa | 0,9518 | 0,9335 | 0,9899 | 0,9051 | 0,9672 | 0,9357 |
+| Logistic Regression, BoW | balanced | 0,9529 | 0,9517 | 0,9812 | 0,9416 | 0,9701 | 0,9587 |
+
+### Fitur pemicu per label (Logistic Regression + TF-IDF kata, lima teratas)
+
+| Label | Fitur |
+|---|---|
+| Permintaan Fitur | `fitur`, `tambah`, `adakan`, `tidak fitur`, `tambah fitur` |
+| Bug Aplikasi | `error`, `bug`, `gagal`, `tidak masuk`, `masuk` |
+| Desain Antarmuka | `tampil`, `ui`, `iklan`, `tombol`, `interface` |
+| Performa Aplikasi | `lemot`, `lambat`, `lag`, `loading`, `ganggu` |
+| Keamanan Aplikasi | `aman`, `saldo hilang`, `bobol`, `curiga`, `hack` |
+
+### Temuan utama untuk laporan
+
+1. Linear SVM terbaik pada ketiga representasi dan paling cepat. Logistic Regression di bawahnya. Random Forest memiliki precision tinggi tetapi recall paling rendah karena banyak ulasan label lain masuk ke Bug Aplikasi. Naive Bayes paling rendah; dengan bobot seimbang ia terlalu sering menebak label kecil (precision Desain 0,69 pada BoW).
+2. BoW sedikit lebih baik daripada TF-IDF kata untuk Logistic Regression, dan char n-gram paling rendah untuk model linear. Ulasan pendek dan satu kata kunci sudah menentukan label, sehingga pembobotan IDF dan potongan huruf tidak banyak menambah informasi.
+3. `class_weight='balanced'` menaikkan recall keempat label minoritas, terbesar pada Desain Antarmuka.
+4. Keterbatasan: fitur pemicu hampir sama dengan kata kunci pelabelan notebook 00, dan model hanya salah sekitar 2 persen padahal sekitar 7 persen label diperkirakan keliru. Skor di atas mencerminkan seberapa mudah aturan pelabelan ditiru, bukan akurasi terhadap label manusia. Dari sepuluh contoh salah klasifikasi (bagian 14.2 notebook), dua lebih tepat diprediksi model daripada labelnya.
