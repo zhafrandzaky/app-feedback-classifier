@@ -48,7 +48,7 @@ Notebook mencari file yang dibutuhkan di `/kaggle/input` dengan `glob`. Jika ada
         v
 03_classical_ml          -> model_results.csv, confusion matrix, best_model.joblib
         |
-04_word_embedding        -> model Word2Vec, tabel kemiripan, plot
+04_word_embedding        -> vektor Word2Vec dan FastText, tabel kemiripan, plot (Input: dataset_split.csv)
 ```
 
 ## Langkah notebook 00
@@ -69,7 +69,7 @@ Jika notebook 00 perlu dijalankan ulang (misalnya kamus kata kunci diperbaiki) t
 3. Settings, Internet: On, karena `Sastrawi` (dan `rapidfuzz` bila belum ada) dipasang dengan `pip` di dalam notebook.
 4. Opsional: Run All sebagai smoke test (sampel berstrata 3.000 ulasan).
 5. Save Version (Save and Run All). Seluruh ulasan diproses; seluruh notebook selesai dalam beberapa menit.
-6. Output berisi `clean_dataset_part1.csv`, `raw_dataset.csv`, `preprocessing_examples.csv`, `preprocessing_stats.csv`, `typo_corrections.csv`, dan folder `figures/`. Output ini menjadi Input notebook 02 dan 04.
+6. Output berisi `clean_dataset_part1.csv`, `raw_dataset.csv`, `preprocessing_examples.csv`, `preprocessing_stats.csv`, `typo_corrections.csv`, dan folder `figures/`. Output ini menjadi Input notebook 02.
 
 ## Langkah notebook 02
 
@@ -89,6 +89,15 @@ Jika notebook 00 perlu dijalankan ulang (misalnya kamus kata kunci diperbaiki) t
 5. Save Version (Save and Run All). Seluruh data dipakai, Random Forest 300 pohon, validasi silang 5 fold.
 6. Output berisi `model_results.csv`, `classification_report_best.csv`, `confusion_matrix_best.csv`, `class_weight_effect.csv`, `top_features_per_label.csv`, `confused_pairs.csv`, `misclassified_examples.csv`, `cv_results.csv`, `test_predictions.csv`, `best_model.joblib`, `ml_config.json`, dan folder `figures/`.
 7. Split tidak dihitung ulang; kolom `split` dibaca dari Input, sehingga versi scikit-learn Kaggle tidak memengaruhi data uji.
+
+## Langkah notebook 04
+
+1. Impor `notebooks/04_word_embedding.ipynb` ke notebook Kaggle `04-word-embedding-app-feedback` (File, Import Notebook).
+2. Add Input, Datasets, pilih `app-feedback-ewallet-split` (Output notebook 02, sama dengan Input notebook 03). Notebook mencari `dataset_split.csv` secara rekursif di `/kaggle/input`.
+3. Internet tidak diperlukan (`gensim` sudah ada di image Kaggle). Accelerator: None.
+4. Opsional: Run All sebagai smoke test (3.000 ulasan latih, 750 uji, 3 epoch).
+5. Save Version (Save and Run All). Seluruh data latih dan uji, 20 epoch.
+6. Output berisi `word2vec.kv`, `fasttext.kv`, `fasttext.kv.vectors_ngrams.npy`, `embedding_summary.csv`, `similar_words.csv`, `similar_words_long.csv`, `word_pair_similarity.csv`, `oov_test_words.csv`, `typo_robustness.csv`, `plot_words.csv`, `cluster_quality.csv`, `embedding_classification.csv`, `embedding_config.json`, dan folder `figures/`.
 
 ## Menghubungkan notebook berikutnya
 

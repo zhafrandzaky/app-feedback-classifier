@@ -68,6 +68,16 @@ PR belum di-merge. Mengapa: output v1 sudah diunduh dan diverifikasi (F1 macro d
 - Hanya sel markdown yang berubah; kode dan output sama dengan v1.
 - `docs/06-classical-ml.md` berisi tabel hasil lengkap untuk laporan.
 
+### Notebook 04: word embedding Word2Vec dan FastText (1 Des 2026)
+
+PR belum di-merge. Mengapa: tahap wajib terakhir Part 1, dengan perbandingan Word2Vec dan FastText sesuai keputusan kelompok 28 Nov 2026.
+
+- Notebook baru `notebooks/04_word_embedding.ipynb` (Kaggle `04-word-embedding-app-feedback`) dengan Input `app-feedback-ewallet-split`, memakai kolom `split` yang sama dengan notebook 03.
+- Word2Vec dan FastText dilatih pada `clean_text` data latih dengan parameter yang sama: skip-gram, dimensi 100, jendela 5, `min_count` 2, 20 epoch, `seed` 42, satu worker. FastText memakai n-gram karakter 3 sampai 6 dan `bucket` 200 ribu.
+- Isi: statistik korpus, tabel parameter, dimensi dan contoh vektor, tabel 10 kata (dua per label) dengan 5 kata paling mirip di setiap model, heatmap kemiripan, pasangan kata berkaitan dan tidak berkaitan, analisis kata di luar kosakata dan typo buatan, PCA dan t-SNE kata khas label dengan silhouette score, rata-rata vektor + Logistic Regression sebagai pembanding TF-IDF, serta ringkasan dan penafsiran.
+- Diuji lokal dengan data tiruan berukuran sama (31.058 baris, gensim 4.4.0, scikit-learn 1.6.1): smoke test sekitar 15 detik, full run sekitar 25 detik, output identik pada dua nilai `PYTHONHASHSEED` berbeda. Angka resmi menunggu Save Version.
+- `docs/07-word-embedding.md` ditulis ulang, `docs/08-kaggle-workflow.md` mendapat langkah notebook 04, dan Input notebook 04 diganti dari `clean_dataset_part1.csv` menjadi `dataset_split.csv`.
+
 ## Angka resmi Kaggle
 
 Angka yang sudah diverifikasi dengan mengunduh output Save Version.
