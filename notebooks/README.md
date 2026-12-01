@@ -8,6 +8,6 @@ Notebook Kaggle untuk Part 1, dijalankan berurutan. Penjelasan alur ada di [docs
 | `01_eda_preprocessing.ipynb` | `raw_dataset.csv` | `clean_dataset_part1.csv`, `preprocessing_examples.csv`, `preprocessing_stats.csv`, `typo_corrections.csv`, `figures/` | Selesai ditulis, menunggu Save Version di Kaggle |
 | `02_text_representation.ipynb` | `clean_dataset_part1.csv` | `dataset_split.csv`, `representation_config.json`, `feature_summary.csv`, `top_terms_per_label.csv`, `sparse_examples.csv`, `typo_similarity.csv`, `figures/` | Selesai ditulis, menunggu Save Version di Kaggle |
 | `03_classical_ml.ipynb` | `dataset_split.csv`, `representation_config.json` | `model_results.csv`, `classification_report_best.csv`, `confusion_matrix_best.csv`, `test_predictions.csv`, `best_model.joblib`, `figures/`, dan tabel analisis lain | Selesai, Save Version v1 |
-| `04_word_embedding.ipynb` | `dataset_split.csv` | `word2vec.kv`, `fasttext.kv`, `similar_words.csv`, `typo_robustness.csv`, `embedding_classification.csv`, `embedding_config.json`, `figures/`, dan tabel analisis lain | Save Version v1, menunggu v2 |
+| `04_word_embedding.ipynb` | `dataset_split.csv` | `word2vec.kv`, `fasttext.kv`, `similar_words.csv`, `typo_robustness.csv`, `embedding_classification.csv`, `embedding_config.json`, `figures/`, dan tabel analisis lain | Selesai, Save Version v2 |
 
 Notebook Part 2 akan diberi nomor mulai `10_`.

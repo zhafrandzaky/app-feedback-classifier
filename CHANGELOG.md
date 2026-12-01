@@ -70,7 +70,7 @@ PR belum di-merge. Mengapa: output v1 sudah diunduh dan diverifikasi (F1 macro d
 
 ### Notebook 04: word embedding Word2Vec dan FastText (1 Des 2026)
 
-PR belum di-merge. Mengapa: tahap wajib terakhir Part 1, dengan perbandingan Word2Vec dan FastText sesuai keputusan kelompok 28 Nov 2026.
+[PR #17](https://github.com/zhafrandzaky/app-feedback-classifier/pull/17), di-merge 2026-12-01 ([bbebadd](https://github.com/zhafrandzaky/app-feedback-classifier/commit/bbebadd)). Mengapa: tahap wajib terakhir Part 1, dengan perbandingan Word2Vec dan FastText sesuai keputusan kelompok 28 Nov 2026.
 
 - Notebook baru `notebooks/04_word_embedding.ipynb` (Kaggle `04-word-embedding-app-feedback`) dengan Input `app-feedback-ewallet-split`, memakai kolom `split` yang sama dengan notebook 03.
 - Word2Vec dan FastText dilatih pada `clean_text` data latih dengan parameter yang sama: skip-gram, dimensi 100, jendela 5, `min_count` 2, 20 epoch, `seed` 42, satu worker. FastText memakai n-gram karakter 3 sampai 6 dan `bucket` 200 ribu.
@@ -78,9 +78,18 @@ PR belum di-merge. Mengapa: tahap wajib terakhir Part 1, dengan perbandingan Wor
 - Diuji lokal dengan data tiruan berukuran sama (31.058 baris, gensim 4.4.0, scikit-learn 1.6.1): smoke test sekitar 15 detik, full run sekitar 25 detik, output identik pada dua nilai `PYTHONHASHSEED` berbeda. Angka resmi menunggu Save Version.
 - `docs/07-word-embedding.md` ditulis ulang, `docs/08-kaggle-workflow.md` mendapat langkah notebook 04, dan Input notebook 04 diganti dari `clean_dataset_part1.csv` menjadi `dataset_split.csv`.
 
+### Hasil resmi notebook 04 v2 (1 Des 2026)
+
+PR belum di-merge. Mengapa: output Save Version v2 diunduh dan diperiksa; perbaikan PR #18 terbukti berjalan, sehingga angka final dapat dicatat.
+
+- Vektor kata v2 identik dengan v1 (dibandingkan langsung), begitu pula pasangan kata, kata di luar kosakata, typo, dan hasil klasifikasi.
+- Kata mirip lebih bersih: kedua model berbagi rata-rata 3,9 dari 5 kata (v1: 1,9). Silhouette naik dari 0,048 dan 0,044 menjadi 0,162 dan 0,160, dan t-SNE menunjukkan lima kelompok kata yang jelas.
+- Bagian 13.1 diperbarui dengan contoh tetangga dan pengamatan t-SNE dari v2. Hanya sel markdown yang berubah.
+- `docs/07-word-embedding.md` mendapat angka final dan contoh tabel kata mirip.
+
 ### Hasil resmi notebook 04 v1 dan perbaikan pemilihan kata (1 Des 2026)
 
-PR belum di-merge. Mengapa: output Save Version v1 (`scriptVersionId` 376863804) diunduh dan diperiksa. Run bersih tanpa error, tetapi dua bagian belum mencerminkan data dengan baik.
+[PR #18](https://github.com/zhafrandzaky/app-feedback-classifier/pull/18), di-merge 2026-12-01 ([060470d](https://github.com/zhafrandzaky/app-feedback-classifier/commit/060470d)). Mengapa: output Save Version v1 (`scriptVersionId` 376863804) diunduh dan diperiksa. Run bersih tanpa error, tetapi dua bagian belum mencerminkan data dengan baik.
 
 - Kata yang digambar di PCA dan t-SNE (bagian 11) sebelumnya dipilih dengan *lift* minimal 1,2 dan diurutkan berdasarkan frekuensi. Pada label kecil ambang ini meloloskan kata umum (`aplikasi`, `bagus`, `banget`, `mau`, `kalau`, `dana`), sehingga silhouette score v1 hanya 0,048 (Word2Vec) dan 0,044 (FastText). Sekarang dipilih dengan chi-square satu-lawan-sisanya (asosiasi positif, chi-square minimal 10,83 atau p = 0,001), seperti grafik term pembeda notebook 02.
 - Tabel kata mirip (bagian 8 dan 10) sebelumnya memuat banyak kata langka yang vektornya kurang stabil (`kenepa`, `hadeuhh`, `jlk`, `thermal`). Sekarang kata mirip hanya dicari di antara kata dengan frekuensi minimal 10 (`restrict_vocab`). Kata langka tetap punya vektor dan tetap dipakai untuk klasifikasi.
@@ -97,6 +106,7 @@ Angka yang sudah diverifikasi dengan mengunduh output Save Version.
 | 2026-12-01 | 01, v7 "v7 audit" | 31.058 baris: Bug 20.049, Performa 5.404, Keamanan 3.247, Permintaan Fitur 1.621, Desain 737. SLANG 510, typo 2.872 pasangan (2.746 otomatis, 126 manual), 7.417 kata diganti, kosakata 48.579 menjadi 11.159 | `app-feedback-ewallet-clean` versi baru |
 | 2026-12-01 | 02, v5 "v5 group split" | Latih 24.853, uji 6.205 (`StratifiedGroupKFold`, 0 ulasan uji kembar dengan latih), fitur kata 39.967, fitur char 16.375 | `app-feedback-ewallet-split` (dibuat dari output ini) |
 | 2026-12-01 | 03, v1 (`scriptVersionId` 376636986, scikit-learn 1.6.1) | Terbaik Linear SVM + TF-IDF kata: F1 macro 0,9647, accuracy 0,9805, 121 salah dari 6.205. CV 5 fold F1 macro 0,9578 +/- 0,0055. Representasi terbaik tiap model: Logistic Regression BoW 0,9529, Random Forest char 0,9083, Naive Bayes BoW 0,8714. Baseline mayoritas accuracy 0,6522, F1 macro 0,1579 | Output notebook (belum dijadikan dataset) |
+| 2026-12-01 | 04, v2 (versi final, gensim 4.4.0) | Vektor, OOV, typo, dan klasifikasi identik dengan v1. Kata mirip dicari di 1.607 kata (frekuensi minimal 10), rata-rata 3,9 dari 5 kata mirip sama di kedua model. Silhouette 15 kata khas per label: Word2Vec 0,1619, FastText 0,1600. PCA 2 komponen 19,0 dan 19,2 persen. Waktu latih 32,5 dan 62,1 detik | Output notebook |
 | 2026-12-01 | 04, v1 (`scriptVersionId` 376863804, gensim 4.4.0) | Korpus 24.853 ulasan latih, 442.279 token, kosakata 4.670 kata, dimensi 100. Waktu latih Word2Vec 40,9 detik, FastText 78,0 detik. Token uji di luar kosakata 1,84 persen (22,06 persen ulasan uji). Typo buatan: kata asli tetangga pertama FastText pada 9 dari 10, cosine rata-rata 0,926. Rata-rata vektor + Logistic Regression F1 macro: Word2Vec 0,8223, FastText 0,8272 | Output notebook |
 | 2026-11-30 | 00, v4 "v4 label context" (aturan revisi 3) | 30.208 berlabel: Bug 18.673, Performa 5.503, Keamanan 3.541, Permintaan Fitur 1.721, Desain 770. Ulasan mentah 151.850 terbaru dan 151.850 relevan | `app-feedback-ewallet-reviews` versi 2 |
 | 2026-11-30 | 01, v6 "v6 label context" | 30.184 baris: Bug 18.657, Performa 5.500, Keamanan 3.536, Permintaan Fitur 1.721, Desain 770. SLANG 503, typo 2.808 pasangan (2.682 otomatis, 126 manual), 7.230 kata diganti, kosakata 47.663 menjadi 11.034 | `app-feedback-ewallet-clean` versi baru |

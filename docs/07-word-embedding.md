@@ -62,24 +62,38 @@ Kata target per label (dua kandidat pertama yang ada di kosakata):
 | Smoke test (Run All di editor) | 3.000 ulasan latih, 750 ulasan uji (berstrata) | 3 |
 | Full run (Save Version) | Seluruh data latih dan uji | 20 |
 
-Uji lokal dengan data tiruan berukuran sama (31.058 baris, gensim 4.4.0, scikit-learn 1.6.1): smoke test sekitar 15 detik, full run sekitar 25 detik. Save Version v1 di Kaggle selesai sekitar 3 menit.
+Uji lokal dengan data tiruan berukuran sama (31.058 baris, gensim 4.4.0, scikit-learn 1.6.1): smoke test sekitar 15 detik, full run sekitar 25 detik. Save Version v1 dan v2 di Kaggle selesai sekitar 2 sampai 3 menit.
 
 ## Hasil resmi
 
-Sumber: Save Version v1 (`scriptVersionId` 376863804, gensim 4.4.0, scikit-learn 1.6.1). Angka di bagian ini tidak berubah pada v2 karena pelatihan deterministik.
+Sumber: Save Version v2 (gensim 4.4.0, scikit-learn 1.6.1), versi final notebook 04. Vektor kata v2 identik dengan v1 (`scriptVersionId` 376863804) karena pelatihan deterministik; file `.kv` berbeda byte hanya karena catatan waktu (`lifecycle_events`) yang disimpan gensim.
 
 | Ukuran | Word2Vec | FastText |
 |---|---|---|
 | Kosakata | 4.670 | 4.670 (+ 200.000 vektor n-gram) |
-| Waktu latih | 40,9 detik | 78,0 detik |
+| Waktu latih (v2; v1: 40,9 dan 78,0 detik) | 32,5 detik | 62,1 detik |
 | Rata-rata cosine pasangan berkaitan dikurangi tidak berkaitan | 0,3771 | 0,3553 |
 | Typo buatan yang punya vektor | 0 dari 10 | 10 dari 10 (kata asli tetangga pertama pada 9) |
 | LR pada rata-rata vektor: accuracy | 0,8635 | 0,8703 |
 | LR pada rata-rata vektor: F1 macro | 0,8223 | 0,8272 |
+| Rata-rata kata mirip yang sama di kedua model (dari 5) | 3,9 | 3,9 |
+| Silhouette 15 kata khas per label (cosine, 100 dimensi) | 0,1619 | 0,1600 |
+| Variasi dijelaskan PCA 2 komponen | 19,0 persen | 19,2 persen |
 
 Korpus: 24.853 ulasan latih, 442.279 token. Token uji di luar kosakata Word2Vec: 1,84 persen, tersebar di 22,06 persen ulasan uji. Pembanding: TF-IDF kata + Linear SVM di notebook 03 mencapai F1 macro 0,9647.
 
-Hasil v1 untuk tabel kata mirip dan visualisasi tidak dipakai di laporan: pemilihan kata yang digambar meloloskan kata umum (silhouette 0,048 dan 0,044), dan tabel kata mirip memuat banyak kata langka. Keduanya diperbaiki di v2; angka silhouette dan tabel kata mirip resmi diambil dari v2.
+Kata mirip dicari di 1.607 dari 4.670 kata (frekuensi minimal 10). Contoh tabel bagian 8 v2:
+
+| Kata | Word2Vec | FastText |
+|---|---|---|
+| `fitur` | opsi, tambah, usul, menu, saran | opsi, tambah, usul, saran, menu |
+| `lemot` | lag, lola, loading, lambat, lama | lag, lambat, loading, lama, berat |
+| `lambat` | lemot, lamban, telat, delay, lama | lamban, lemot, hambat, lama, telat |
+| `otp` | sms, kode, whatsapp, verifikasi, scurity | sms, kode, whatsapp, verifikasi, scurity |
+
+Pada t-SNE v2, kata khas kelima label membentuk lima kelompok yang jelas di kedua model; kelompok Bug dan Performa berdekatan, dan `iklan` berada dekat kata keluhan seperti `ganggu`.
+
+Hasil v1 untuk tabel kata mirip dan visualisasi tidak dipakai di laporan: pemilihan kata yang digambar meloloskan kata umum (silhouette 0,048 dan 0,044, PCA 15 persen), dan tabel kata mirip memuat banyak kata langka (kedua model hanya berbagi 1,9 dari 5 kata).
 
 ## Output
 
