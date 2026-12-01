@@ -66,7 +66,7 @@ Uji lokal dengan data tiruan berukuran sama (31.058 baris, gensim 4.4.0, scikit-
 
 ## Hasil resmi
 
-Sumber: Save Version v2 (gensim 4.4.0, scikit-learn 1.6.1), versi final notebook 04. Vektor kata v2 identik dengan v1 (`scriptVersionId` 376863804) karena pelatihan deterministik; file `.kv` berbeda byte hanya karena catatan waktu (`lifecycle_events`) yang disimpan gensim.
+Sumber: Save Version v2 (`scriptVersionId` 376883851, gensim 4.4.0, scikit-learn 1.6.1), versi final notebook 04. Vektor kata v2 identik dengan v1 (`scriptVersionId` 376863804) karena pelatihan deterministik; file `.kv` berbeda byte hanya karena catatan waktu (`lifecycle_events`) yang disimpan gensim.
 
 | Ukuran | Word2Vec | FastText |
 |---|---|---|
