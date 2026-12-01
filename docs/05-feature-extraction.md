@@ -10,6 +10,7 @@ Status: selesai ditulis dan diuji lokal dengan data sintetis berukuran sama. Ang
 - Split dihitung satu kali pada seluruh data dan disimpan sebagai kolom `split` di `dataset_split.csv`, bersama `row_id` (nomor baris di `clean_dataset_part1.csv`). Notebook 03 dan model Part 2 memakai file ini sehingga semua model diuji pada data uji yang sama.
 - Vectorizer di-fit hanya pada data latih, lalu dipakai untuk mentransformasi data uji. Ini mencegah kebocoran informasi dari data uji.
 - Notebook memeriksa bahwa tidak ada ulasan uji yang `clean_text`-nya persis ada di data latih (harus 0). Sebelum audit 30 Nov 2026, split acak biasa menghasilkan 122 ulasan uji (2,02 persen) yang teksnya sama dengan ulasan latih, sehingga skor uji sedikit terlalu optimis. Ulasan kembar tetap disimpan karena wajar terjadi, hanya tidak boleh terpecah ke latih dan uji.
+- Pembagian grup oleh `StratifiedGroupKFold` bergantung pada versi scikit-learn (algoritmanya berubah sejak versi 1.8). Save Version Kaggle "v5 group split" (1 Des 2026) menghasilkan latih 24.853 dan uji 6.205, fitur kata 39.967, fitur char 16.375. Karena itu split resmi adalah `dataset_split.csv` dari Kaggle, dan notebook berikutnya membaca file tersebut, bukan menghitung ulang split.
 
 ## Representasi
 

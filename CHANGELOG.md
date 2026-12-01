@@ -23,7 +23,7 @@ Konvensi:
 
 ### Audit menyeluruh notebook 00 sampai 02 (30 Nov 2026)
 
-Branch `fix/full-audit`. Mengapa: sebelum dataset split dibuat dan notebook 03 dimulai, seluruh output resmi hari ini (notebook 00 v4, notebook 01 v6, notebook 02 v4) diaudit sekali secara menyeluruh agar tidak perlu menjalankan ulang Kaggle berkali-kali.
+[PR #13](https://github.com/zhafrandzaky/app-feedback-classifier/pull/13), di-merge 2026-12-01 ([b9e07cc](https://github.com/zhafrandzaky/app-feedback-classifier/commit/b9e07cc)). Mengapa: sebelum dataset split dibuat dan notebook 03 dimulai, seluruh output resmi hari ini (notebook 00 v4, notebook 01 v6, notebook 02 v4) diaudit sekali secara menyeluruh agar tidak perlu menjalankan ulang Kaggle berkali-kali.
 
 Notebook 00, aturan label revisi 4 (rincian di [docs/03-labeling-guidelines.md](docs/03-labeling-guidelines.md)):
 
@@ -42,22 +42,25 @@ Notebook 01:
 Notebook 02:
 
 - Split diganti dari `train_test_split` menjadi `StratifiedGroupKFold` dengan grup `clean_text`. Sebelumnya 122 ulasan uji (2,02 persen) memiliki `clean_text` yang sama persis dengan ulasan latih, sehingga skor uji sedikit terlalu optimis. Sekarang 0, dan notebook menghentikan run jika ada yang bocor.
-- Full run lokal: latih 24.846, uji 6.212 (20,0 persen), fitur kata 40.024, fitur char 16.405.
+- Full run lokal (scikit-learn 1.9.1): latih 24.846, uji 6.212, fitur kata 40.024, fitur char 16.405. Save Version di Kaggle menghasilkan latih 24.853, uji 6.205, fitur kata 39.967, fitur char 16.375. Selisih ini berasal dari versi scikit-learn: cara `StratifiedGroupKFold` membagi grup berubah sejak versi 1.8, dan split Kaggle dapat direproduksi persis dengan scikit-learn 1.5.2, 1.6.1, dan 1.7.2. Kedua split sama-sama bebas kebocoran. Angka resmi memakai output Kaggle, dan notebook 03 membaca `dataset_split.csv` dari Kaggle sehingga split tetap sama.
 
 Rencana: notebook 03 (model ML klasik) dan notebook 04 (word embedding).
 
 ## Angka resmi Kaggle
 
-Angka yang sudah diverifikasi dengan mengunduh output Save Version (identik byte dengan full run lokal, kecuali kolom waktu fitting).
+Angka yang sudah diverifikasi dengan mengunduh output Save Version.
 
 | Tanggal | Notebook dan versi | Hasil | Dataset Kaggle |
 |---|---|---|---|
+| 2026-12-01 | 00, v5 "v5 audit" (aturan revisi 4) | 31.082 berlabel: Bug 20.065, Performa 5.407, Keamanan 3.252, Permintaan Fitur 1.621, Desain 737 | `app-feedback-ewallet-reviews` versi baru |
+| 2026-12-01 | 01, v7 "v7 audit" | 31.058 baris: Bug 20.049, Performa 5.404, Keamanan 3.247, Permintaan Fitur 1.621, Desain 737. SLANG 510, typo 2.872 pasangan (2.746 otomatis, 126 manual), 7.417 kata diganti, kosakata 48.579 menjadi 11.159 | `app-feedback-ewallet-clean` versi baru |
+| 2026-12-01 | 02, v5 "v5 group split" | Latih 24.853, uji 6.205 (`StratifiedGroupKFold`, 0 ulasan uji kembar dengan latih), fitur kata 39.967, fitur char 16.375 | `app-feedback-ewallet-split` (dibuat dari output ini) |
 | 2026-11-30 | 00, v4 "v4 label context" (aturan revisi 3) | 30.208 berlabel: Bug 18.673, Performa 5.503, Keamanan 3.541, Permintaan Fitur 1.721, Desain 770. Ulasan mentah 151.850 terbaru dan 151.850 relevan | `app-feedback-ewallet-reviews` versi 2 |
 | 2026-11-30 | 01, v6 "v6 label context" | 30.184 baris: Bug 18.657, Performa 5.500, Keamanan 3.536, Permintaan Fitur 1.721, Desain 770. SLANG 503, typo 2.808 pasangan (2.682 otomatis, 126 manual), 7.230 kata diganti, kosakata 47.663 menjadi 11.034 | `app-feedback-ewallet-clean` versi baru |
 | 2026-11-30 | 02, v4 | Latih 24.147, uji 6.037 (split acak, 122 ulasan uji kembar dengan latih), fitur kata 39.379, fitur char 16.296 | Belum dibuat (ditunda karena audit di atas) |
 | 2026-11-28 | 00, v3 (aturan revisi 2) | 29.935 berlabel | `app-feedback-ewallet-reviews` versi 1 |
 
-Angka hasil audit 30 Nov 2026 di atas masih angka full run lokal dan menjadi resmi setelah Save Version berikutnya.
+Output notebook 00 v5 dan 01 v7 identik byte dengan full run lokal. Output notebook 02 v5 berbeda dari full run lokal karena versi scikit-learn (lihat entri audit di atas); angka di tabel ini adalah angka Kaggle.
 
 ## Ringkasan kronologis
 
@@ -76,6 +79,7 @@ Angka hasil audit 30 Nov 2026 di atas masih angka full run lokal dan menjadi res
 | 2026-11-28 | [#10](https://github.com/zhafrandzaky/app-feedback-classifier/pull/10) | 01 | Pembakuan bentuk lisan dan typo sisa |
 | 2026-11-28 | [#11](https://github.com/zhafrandzaky/app-feedback-classifier/pull/11) | 00, 01 | Aturan label revisi 3 dan penyatuan istilah dua kata |
 | 2026-11-30 | [#12](https://github.com/zhafrandzaky/app-feedback-classifier/pull/12) | Repo | Changelog ini |
+| 2026-12-01 | [#13](https://github.com/zhafrandzaky/app-feedback-classifier/pull/13) | 00, 01, 02 | Audit menyeluruh: label revisi 4, istilah dua kata, split berbasis grup |
 
 ## Notebook 00: scraping dan pelabelan
 
