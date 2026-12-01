@@ -37,10 +37,10 @@ Khusus FastText: `min_n=3`, `max_n=6` (n-gram karakter 3 sampai 6 huruf) dan `bu
 | 5 | Tabel parameter dan contoh n-gram karakter FastText untuk `lemot` |
 | 6 | Pelatihan kedua model, kosakata, dimensi, jumlah vektor n-gram, waktu latih |
 | 7 | Ukuran matriks vektor, 10 dimensi pertama vektor satu kata, rumus cosine similarity |
-| 8 | Tabel 10 kata penting (dua per label, dari fitur pemicu notebook 03) dengan 5 kata paling mirip di setiap model, dan heatmap cosine similarity antarkata |
+| 8 | Tabel 10 kata penting (dua per label, dari fitur pemicu notebook 03) dengan 5 kata paling mirip di setiap model, dan heatmap cosine similarity antarkata. Kata mirip hanya dicari di antara kata dengan frekuensi minimal 10 (`SIMILAR_MIN_COUNT`, `restrict_vocab` gensim) |
 | 9 | Cosine similarity pasangan kata berkaitan dan tidak berkaitan, beserta selisih rata-ratanya |
 | 10 | Kata di luar kosakata (OOV): persentase token uji yang tidak punya vektor Word2Vec, kata OOV tersering beserta tetangga FastText, dan 10 typo buatan (`lemottt`, `errorr`, dan lainnya) |
-| 11 | Visualisasi PCA dan t-SNE kata khas setiap label (dipilih dengan lift, diwarnai per label), serta silhouette score cosine pada vektor 100 dimensi |
+| 11 | Visualisasi PCA dan t-SNE 15 kata khas setiap label (dipilih dengan chi-square satu-lawan-sisanya, asosiasi positif, chi-square minimal 10,83), serta silhouette score cosine pada vektor 100 dimensi |
 | 12 | Rata-rata vektor kata per ulasan + Logistic Regression (`class_weight='balanced'`) pada split yang sama dengan notebook 03: accuracy, F1 macro, F1 per label |
 | 13 | Ringkasan otomatis, penafsiran, keterbatasan, dan tabel perbandingan Word2Vec, FastText, GloVe |
 | 14 | Menyimpan hasil |
@@ -62,7 +62,24 @@ Kata target per label (dua kandidat pertama yang ada di kosakata):
 | Smoke test (Run All di editor) | 3.000 ulasan latih, 750 ulasan uji (berstrata) | 3 |
 | Full run (Save Version) | Seluruh data latih dan uji | 20 |
 
-Uji lokal dengan data tiruan berukuran sama (31.058 baris, gensim 4.4.0, scikit-learn 1.6.1): smoke test sekitar 15 detik, full run sekitar 25 detik. Waktu di Kaggle dapat lebih lama karena korpus asli memiliki kosakata lebih besar. Angka hasil belum dicatat; angka resmi ditulis setelah Save Version.
+Uji lokal dengan data tiruan berukuran sama (31.058 baris, gensim 4.4.0, scikit-learn 1.6.1): smoke test sekitar 15 detik, full run sekitar 25 detik. Save Version v1 di Kaggle selesai sekitar 3 menit.
+
+## Hasil resmi
+
+Sumber: Save Version v1 (`scriptVersionId` 376863804, gensim 4.4.0, scikit-learn 1.6.1). Angka di bagian ini tidak berubah pada v2 karena pelatihan deterministik.
+
+| Ukuran | Word2Vec | FastText |
+|---|---|---|
+| Kosakata | 4.670 | 4.670 (+ 200.000 vektor n-gram) |
+| Waktu latih | 40,9 detik | 78,0 detik |
+| Rata-rata cosine pasangan berkaitan dikurangi tidak berkaitan | 0,3771 | 0,3553 |
+| Typo buatan yang punya vektor | 0 dari 10 | 10 dari 10 (kata asli tetangga pertama pada 9) |
+| LR pada rata-rata vektor: accuracy | 0,8635 | 0,8703 |
+| LR pada rata-rata vektor: F1 macro | 0,8223 | 0,8272 |
+
+Korpus: 24.853 ulasan latih, 442.279 token. Token uji di luar kosakata Word2Vec: 1,84 persen, tersebar di 22,06 persen ulasan uji. Pembanding: TF-IDF kata + Linear SVM di notebook 03 mencapai F1 macro 0,9647.
+
+Hasil v1 untuk tabel kata mirip dan visualisasi tidak dipakai di laporan: pemilihan kata yang digambar meloloskan kata umum (silhouette 0,048 dan 0,044), dan tabel kata mirip memuat banyak kata langka. Keduanya diperbaiki di v2; angka silhouette dan tabel kata mirip resmi diambil dari v2.
 
 ## Output
 
@@ -72,7 +89,7 @@ Uji lokal dengan data tiruan berukuran sama (31.058 baris, gensim 4.4.0, scikit-
 | `fasttext.kv`, `fasttext.kv.vectors_ngrams.npy` | Vektor kata dan vektor n-gram FastText (sekitar 80 MB); kedua file harus disimpan bersama |
 | `embedding_summary.csv`, `similar_words.csv`, `similar_words_long.csv`, `word_pair_similarity.csv` | Tabel bagian 6, 8, dan 9 |
 | `oov_test_words.csv`, `typo_robustness.csv` | Tabel bagian 10 |
-| `plot_words.csv`, `cluster_quality.csv` | Kata yang digambar beserta koordinat PCA dan t-SNE, serta silhouette score |
+| `plot_words.csv`, `cluster_quality.csv` | Kata yang digambar beserta label, skor chi-square, koordinat PCA dan t-SNE, serta silhouette score |
 | `embedding_classification.csv` | Hasil bagian 12 |
 | `embedding_config.json` | Parameter, ukuran korpus, versi library, mode run |
 | `figures/01_similarity_heatmap.png` sampai `04_embedding_classification_f1.png` | Grafik untuk laporan dan slide |
