@@ -46,7 +46,7 @@ Notebook mencari file yang dibutuhkan di `/kaggle/input` dengan `glob`. Jika ada
 02_text_representation  -> dataset_split.csv (split latih dan uji), representation_config.json
         |
         v
-03_classical_ml          -> metrik, confusion matrix, model terbaik
+03_classical_ml          -> model_results.csv, confusion matrix, best_model.joblib
         |
 04_word_embedding        -> model Word2Vec, tabel kemiripan, plot
 ```
@@ -79,6 +79,16 @@ Jika notebook 00 perlu dijalankan ulang (misalnya kamus kata kunci diperbaiki) t
 4. Opsional: Run All sebagai smoke test. Split tetap dihitung pada seluruh data, tetapi vectorizer hanya di-fit pada sampel berstrata 3.000 ulasan latih dan 750 ulasan uji.
 5. Save Version (Save and Run All). Seluruh data latih dan uji dipakai; notebook selesai dalam hitungan menit.
 6. Output berisi `dataset_split.csv`, `representation_config.json`, `feature_summary.csv`, `top_terms_per_label.csv`, `sparse_examples.csv`, `typo_similarity.csv`, dan folder `figures/`. `dataset_split.csv` dan `representation_config.json` menjadi Input notebook 03.
+
+## Langkah notebook 03
+
+1. Impor `notebooks/03_classical_ml.ipynb` ke notebook Kaggle `03-ml-classification-app-feedback` (File, Import Notebook).
+2. Add Input, Datasets, pilih `app-feedback-ewallet-split` (Output notebook 02). Notebook mencari `dataset_split.csv` dan `representation_config.json` secara rekursif di `/kaggle/input`.
+3. Internet tidak diperlukan. Accelerator: None.
+4. Opsional: Run All sebagai smoke test (3.000 ulasan latih, 750 uji, Random Forest 50 pohon, validasi silang 3 fold).
+5. Save Version (Save and Run All). Seluruh data dipakai, Random Forest 300 pohon, validasi silang 5 fold.
+6. Output berisi `model_results.csv`, `classification_report_best.csv`, `confusion_matrix_best.csv`, `class_weight_effect.csv`, `top_features_per_label.csv`, `confused_pairs.csv`, `misclassified_examples.csv`, `cv_results.csv`, `test_predictions.csv`, `best_model.joblib`, `ml_config.json`, dan folder `figures/`.
+7. Split tidak dihitung ulang; kolom `split` dibaca dari Input, sehingga versi scikit-learn Kaggle tidak memengaruhi data uji.
 
 ## Menghubungkan notebook berikutnya
 

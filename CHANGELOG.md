@@ -46,6 +46,17 @@ Notebook 02:
 
 Rencana: notebook 03 (model ML klasik) dan notebook 04 (word embedding).
 
+### Notebook 03: model ML klasik (1 Des 2026)
+
+PR belum di-merge. Mengapa: tahap wajib Part 1 berikutnya setelah dataset split resmi dibuat.
+
+- Notebook baru `notebooks/03_classical_ml.ipynb` (Kaggle `03-ml-classification-app-feedback`) dengan Input `app-feedback-ewallet-split`.
+- Membaca kolom `split` dari `dataset_split.csv` dan parameter vectorizer dari `representation_config.json`, tanpa menghitung ulang split, sehingga data uji sama persis dengan notebook 02 apa pun versi scikit-learn-nya.
+- 12 kombinasi: Multinomial Naive Bayes, Linear SVM, Logistic Regression, dan Random Forest pada BoW, TF-IDF kata, dan TF-IDF char n-gram, ditambah baseline mayoritas.
+- Ketidakseimbangan ditangani dengan bobot kelas tanpa downsampling: `class_weight='balanced'` untuk SVM, LR, dan RF, serta `sample_weight` seimbang untuk Naive Bayes. Ada pembanding dengan dan tanpa bobot.
+- Evaluasi: accuracy, precision, recall, F1 (macro, weighted, per label) dengan F1 macro sebagai metrik utama, confusion matrix, fitur pemicu per label, pasangan label yang tertukar, contoh salah klasifikasi, validasi silang 5 lipatan model terbaik, dan analisis tertulis termasuk keterbatasan sekitar 7 persen label keliru.
+- Diuji lokal dengan data tiruan berukuran sama (31.058 baris) pada scikit-learn 1.5.2, 1.6.1, 1.7.2, dan 1.9.1: smoke test sekitar 10 detik, full run sekitar 1,5 menit. Angka resmi menunggu Save Version.
+
 ## Angka resmi Kaggle
 
 Angka yang sudah diverifikasi dengan mengunduh output Save Version.
