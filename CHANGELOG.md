@@ -29,15 +29,18 @@ Notebook 00 (bagian 6.5 baru):
 
 - Seluruh dataset diprediksi dengan *cross-validation* 5 *fold* berbasis grup oleh tiga model (Linear SVM + TF-IDF kata, Logistic Regression + BoW, Linear SVM + TF-IDF char). Ulasan yang labelnya ditolak minimal satu model dibaca manual, dua putaran: 1.791 diperiksa, 960 dikoreksi (696 dibuang, 197 ke Bug Aplikasi, 32 ke Performa Aplikasi, 20 ke Keamanan Aplikasi, 12 ke Permintaan Fitur, 3 ke Desain Antarmuka).
 - Koreksi disimpan sebagai kunci teks (12 karakter awal SHA-1) di notebook, bukan edit CSV, sehingga reproducible. Output baru `label_overrides_applied.csv`.
-- Full run lokal: 30.386 berlabel (Bug 19.954, Performa 5.158, Keamanan 3.096, Permintaan Fitur 1.517, Desain 661).
+- Full run lokal putaran pertama: 30.386 berlabel (Bug 19.954, Performa 5.158, Keamanan 3.096, Permintaan Fitur 1.517, Desain 661).
+- Putaran kedua (5 Des 2026, target salah label di bawah 3 persen): sekitar 6.000 ulasan berisiko dibaca lagi, total koreksi 3.320 (2.530 dibuang, 790 pindah label). Dua aturan lanjutan hanya untuk Bug tanpa masalah uang: server atau jaringan bermasalah ke Performa (381), verifikasi identitas atau upgrade akun dibuang (117). Kolom baru `label_keyword`.
+- Full run lokal putaran kedua: notebook 00 28.445 berlabel, notebook 01 28.421 (Bug 19.907, Performa 4.244, Keamanan 2.494, Permintaan Fitur 1.181, Desain 595).
 
 Notebook 02:
 
-- Split menjadi latih, validasi, dan uji (sekitar 70/10/20): fold pertama dari 5 `StratifiedGroupKFold` sebagai uji, lalu fold pertama dari 8 pada sisanya sebagai validasi. Uji lokal: 21.016 / 2.994 / 6.352, 0 `clean_text` bocor antarbagian.
+- Split menjadi latih, validasi, dan uji (sekitar 70/10/20): fold pertama dari 5 `StratifiedGroupKFold` sebagai uji, lalu fold pertama dari 8 pada sisanya sebagai validasi. Uji lokal putaran kedua: 19.728 / 2.807 / 5.886, 0 `clean_text` bocor antarbagian.
 - Test set berlabel manual 300 ulasan (60 per label aturan, dilabeli tanpa melihat label aturan) selalu ditempatkan di data uji. Kolom baru `text_key` dan `label_manual` di `dataset_split.csv`, file baru `manual_test_set.csv`.
-- Label aturan sama dengan label manual pada 250 dari 300 ulasan; perkiraan ketepatan label seluruh dataset sekitar 90 persen (berbobot jumlah per label).
+- Label aturan sama dengan label manual pada 250 dari 300 ulasan. Ke-50 perbedaan dijadikan koreksi di notebook 00 (40 tidak relevan dibuang, 10 pindah label), sehingga test set manual berisi 260 ulasan.
+- Audit acak buta baru 400 ulasan (`LABEL_AUDIT_RAW`, tabel `label_quality`): perkiraan salah label berbobot 8,9 persen (Bug 158/176 benar, Performa 86/92, Keamanan 48/50, Desain 38/40, Permintaan Fitur 37/40). Target 3 persen belum tercapai; sisa kesalahan terutama Bug yang sebenarnya keluhan layanan atau ambigu.
 
-Notebook 03 dan 04: membaca kolom `split` baru (`train`, `val`, `test`). Model dan embedding tetap hanya dilatih pada `train` dan diuji pada `test`; `val` disimpan untuk notebook 05 dan Part 2. Uji lokal notebook 03: terbaik tetap Linear SVM + TF-IDF kata, F1 macro 0,9828 (sebelumnya 0,9647 dengan label lama). Angka resmi dan teks analisis notebook 03 dan 04 diperbarui setelah Save Version.
+Notebook 03 dan 04: membaca kolom `split` baru (`train`, `val`, `test`). Model dan embedding tetap hanya dilatih pada `train` dan diuji pada `test`; `val` disimpan untuk notebook 05 dan Part 2. Uji lokal notebook 03 (label putaran kedua): terbaik tetap Linear SVM + TF-IDF kata, F1 macro 0,9630 (sebelumnya 0,9647 dengan label lama). Uji lokal notebook 04: Logistic Regression mean vector F1 macro Word2Vec 0,8677, FastText 0,8628. Angka resmi dan teks analisis notebook 03 dan 04 diperbarui setelah Save Version.
 
 Dokumen: [docs/03-labeling-guidelines.md](docs/03-labeling-guidelines.md) (koreksi manual, test set manual, Keamanan Aplikasi diperjelas), [docs/02-dataset.md](docs/02-dataset.md), [docs/05-feature-extraction.md](docs/05-feature-extraction.md), [docs/08-kaggle-workflow.md](docs/08-kaggle-workflow.md).
 

@@ -34,7 +34,7 @@ Notebook: `notebooks/00_scraping_dataset.ipynb`.
 
 ## Pelabelan
 
-Pelabelan otomatis berbasis kata kunci berbobot, lalu dikoreksi manual dengan bantuan model (960 koreksi, 4 Des 2026). Ulasan yang tidak relevan atau ambigu dibuang. 300 ulasan diberi label manual sebagai test set independen. Detail di [03-labeling-guidelines.md](03-labeling-guidelines.md).
+Pelabelan otomatis berbasis kata kunci berbobot, lalu dikoreksi manual dengan bantuan model (3.320 koreksi dalam dua putaran, 4-5 Des 2026, ditambah dua aturan lanjutan untuk label Bug). Ulasan yang tidak relevan atau ambigu dibuang. 300 ulasan diberi label manual sebagai test set independen; 260 yang relevan tetap dipakai. Detail di [03-labeling-guidelines.md](03-labeling-guidelines.md).
 
 ## Kebijakan ukuran dan keseimbangan
 
@@ -60,6 +60,7 @@ Pelabelan otomatis berbasis kata kunci berbobot, lalu dikoreksi manual dengan ba
 - Save Version 4 notebook 00 ("v4 label context", 30 Nov 2026) dengan aturan revisi 3 menghasilkan 30.208 berlabel, identik dengan simulasi lokal. Versi ini menjadi versi kedua dataset Kaggle `app-feedback-ewallet-reviews`.
 - Revisi 4 (audit 30 Nov 2026) memperbaiki pola salah label yang masih ditemukan pada output versi 4 (lihat [03-labeling-guidelines.md](03-labeling-guidelines.md)). Full run lokal mode Batch pada data scraping yang sama: 31.082 berlabel (Bug 20.065, Performa 5.407, Keamanan 3.252, Permintaan Fitur 1.621, Desain 737). Bug bertambah karena transfer dan top up gagal yang sebelumnya terbaca sebagai pembobolan atau dibuang sekarang dikenali. Angka resmi menunggu Save Version 5 notebook 00.
 - Koreksi manual berbantuan model (4 Des 2026, notebook 00 bagian 6.5): 960 ulasan dikoreksi (696 dibuang, 264 pindah label). Full run lokal: 30.386 berlabel (Bug 19.954, Performa 5.158, Keamanan 3.096, Permintaan Fitur 1.517, Desain 661). Angka resmi menunggu Save Version 6 notebook 00.
+- Putaran kedua (5 Des 2026): total 3.320 koreksi (2.530 dibuang, 790 pindah label) dan dua aturan lanjutan (Bug karena server atau jaringan ke Performa 381 ulasan, Bug karena verifikasi identitas dibuang 117 ulasan). Full run lokal: notebook 00 28.445 berlabel, notebook 01 28.421 (Bug 19.907, Performa 4.244, Keamanan 2.494, Permintaan Fitur 1.181, Desain 595). Audit acak buta 400 ulasan memperkirakan salah label berbobot sekitar 8,9 persen. Angka resmi menunggu Save Version notebook 00 dan 01.
 - Ketidakseimbangan (Bug sekitar 27 kali Desain) ditangani di notebook 03 dengan `class_weight='balanced'` dan metrik macro.
 
 ## Berkas dan skema
@@ -72,7 +73,7 @@ Pelabelan otomatis berbasis kata kunci berbobot, lalu dikoreksi manual dengan ba
 | `label_overrides_applied.csv` | Notebook 00 | `text_key, text, app, rating, label_aturan, label_akhir` | Daftar koreksi manual yang diterapkan; `label_akhir` bernilai `DIBUANG` untuk ulasan yang dikeluarkan. |
 | `clean_dataset_part1.csv` | Notebook 01 | `text, clean_text, label, app, rating, source` | Hasil preprocessing. Ulasan hampir kembar dan ulasan dengan `clean_text` kosong dibuang. |
 | `dataset_split.csv` | Notebook 02 | kolom `clean_dataset_part1.csv` + `row_id, text_key, label_manual, split` | Split latih (`train`), validasi (`val`), dan uji (`test`). |
-| `manual_test_set.csv` | Notebook 02 | `row_id, text_key, text, clean_text, label, label_manual, app, rating` | 300 ulasan test set berlabel manual (semuanya di data uji). |
+| `manual_test_set.csv` | Notebook 02 | `row_id, text_key, text, clean_text, label, label_manual, app, rating` | 260 ulasan test set berlabel manual (semuanya di data uji; 40 dari 300 dibuang karena tidak relevan). |
 | `link_dataset.txt` | Notebook 00 | Teks | Daftar URL sumber data. |
 
 Kolom wajib tugas adalah `text` dan `label`. Kolom lain dipakai untuk EDA.

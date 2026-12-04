@@ -104,9 +104,29 @@ Pola salah label yang paling sering ditemukan:
 | Top up atau transfer belum masuk ditulis sebagai "saldo hilang" | "top up sudah berhasil tapi saldo hilang" menjadi Keamanan | Bug Aplikasi |
 | Transfer atau top up yang lama masuk | "transfer ke bank prosesnya 2 hari, lelet" menjadi Performa | Bug Aplikasi (sesuai pedoman: transaksi tertunda) |
 | Keluhan layanan CS, laporan yang lambat ditangani, akun diblokir, ganti nomor | "lapor ke CS tidak ada solusi" menjadi Performa atau Keamanan | Dibuang |
-| Event, promo, koin, *paylater*, dana instan | "event Danapoly server selalu sibuk" menjadi Bug | Dibuang, kecuali fokusnya jelas pada fungsi aplikasi |
+| Event, promo, koin, *paylater*, dana instan | "event Danapoly tidak adil, hadiah habis" menjadi Bug | Dibuang. Jika fokusnya fungsi aplikasi saat event, ikut aspeknya: error saat penukaran menjadi Bug Aplikasi, server sibuk saat event menjadi Performa Aplikasi |
 | Pujian atau permintaan umum tanpa aspek yang jelas | "semoga ditambah fitur-fitur lain" menjadi Permintaan Fitur | Dibuang |
 | Ulasan dua topik sama kuat | "UI jelek, tolong tambah pembayaran PDAM" | Dibuang |
+
+## Putaran kedua: target salah label di bawah 3 persen (4-5 Des 2026)
+
+Setelah putaran pertama, pemeriksaan sampel masih menemukan sekitar 10 persen salah label. Putaran kedua:
+
+1. **Detektor risiko.** Model Logistic Regression dilatih pada ulasan yang sudah diperiksa manual (benar atau salah) dengan fitur TF-IDF yang digabung dengan label, lalu dipakai untuk mengurutkan ulasan yang belum diperiksa dari yang paling mungkin salah label.
+2. **Baca manual menurut urutan risiko.** Sekitar 6.400 ulasan dibaca: Performa Aplikasi 2.450 teratas, Keamanan Aplikasi 1.140 teratas ditambah seluruh ulasan bintang 4 dan 5, Permintaan Fitur 900 teratas, Desain Antarmuka 400 teratas, Bug Aplikasi 400 teratas, ditambah sampel acak dari sisa antrean setiap label. Pembacaan dihentikan per label setelah tingkat kesalahan di antrean turun ke sekitar 5 sampai 10 persen.
+3. **Koreksi tambahan 2.360**: 2.310 dari pembacaan ini (1.794 dibuang, 503 pindah ke Bug Aplikasi, 7 ke Performa Aplikasi, 6 ke Keamanan Aplikasi, dan sisanya ke label lain) ditambah 50 ketidakcocokan test set manual (40 `TIDAK_RELEVAN` dibuang, 10 pindah ke label manual). Total koreksi di notebook 00 menjadi 3.320.
+4. **Dua aturan lanjutan** untuk ulasan berlabel Bug Aplikasi yang tidak menyebut masalah uang (saldo atau transfer tidak masuk, terpotong, tertahan, hilang): pesan server atau jaringan bermasalah (`server error`, `sistem sibuk`, `jaringan bermasalah`, `koneksi terputus`, `maintenance`) dipindah ke Performa Aplikasi, dan keluhan verifikasi identitas (`verifikasi wajah`, `foto KTP`, `upgrade premium`) dibuang. Uji lokal: 381 ulasan pindah ke Performa Aplikasi dan 117 dibuang.
+
+Standar yang dipakai saat membaca, selain tabel pola di atas:
+
+- Pesan server atau jaringan bermasalah padahal sinyal pengguna bagus termasuk Performa Aplikasi, sesuai definisi Performa (server sibuk atau *down*).
+- Error saat event termasuk Bug Aplikasi; server sibuk saat event termasuk Performa Aplikasi; keluhan event saja (hadiah, kecurangan) dibuang.
+- "Tolong tingkatkan keamanan" tetap Keamanan Aplikasi; pujian "aplikasinya aman" tanpa keluhan atau permintaan dibuang.
+- Pujian tampilan tetap Desain Antarmuka; pujian umum yang hanya menyebut tampilan sebagai salah satu dari banyak hal dibuang.
+
+**Hasil (uji lokal, menunggu Save Version).** Dataset menjadi 28.445 berlabel setelah notebook 00 dan 28.421 setelah notebook 01 (Bug 19.907, Performa 4.244, Keamanan 2.494, Permintaan Fitur 1.181, Desain 595). Kualitas label diukur ulang dengan **audit acak buta** 400 ulasan baru (notebook 02, bagian 4.1): ulasan dipilih acak dari dataset hasil, lalu diberi label tanpa melihat label dataset. Ketepatan per label: Bug Aplikasi 158/176 (89,8 persen), Performa Aplikasi 86/92 (93,5), Keamanan Aplikasi 48/50 (96,0), Desain Antarmuka 38/40 (95,0), Permintaan Fitur 37/40 (92,5). Dibobot dengan ukuran label, perkiraan salah label **8,9 persen** (sebelumnya sekitar 10 persen dengan standar yang sama).
+
+**Target 3 persen belum tercapai.** Sisa kesalahan hampir seluruhnya ada di Bug Aplikasi, yang memuat 70 persen data, dan tersebar merata: ulasan dua topik (error dan layanan CS, lambat dan saldo tidak masuk), keluhan event, dan kasus batas Bug dengan Performa. Pola ini tidak dapat diperbaiki dengan satu aturan tanpa ikut mengubah ulasan yang sudah benar, dan detektor risiko tidak lagi memisahkan salah label dengan baik pada sisa antrean. Menurunkannya lebih jauh membutuhkan pembacaan sebagian besar dari sekitar 19.000 ulasan Bug Aplikasi. Karena itu penilaian model juga memakai test set berlabel manual di bawah ini.
 
 ## Test set berlabel manual
 
@@ -115,7 +135,8 @@ Untuk penilaian yang tidak bergantung pada aturan, 300 ulasan diberi label manua
 - Diambil acak 60 ulasan per label aturan (`random_state=20261204`) dari dataset setelah koreksi manual.
 - Label manual: salah satu dari lima label, atau `TIDAK_RELEVAN` jika tidak membahas satu pun aspek atau membahas dua aspek sama kuat.
 - Grup `clean_text` yang memuat ulasan ini selalu ditempatkan di data uji, sehingga tidak pernah dipakai untuk latih atau validasi.
-- Hasil (uji lokal, menunggu Save Version): label aturan sama dengan label manual pada 250 dari 300 ulasan. Ketepatan per label aturan: Bug Aplikasi 58/60, Desain Antarmuka 52/60, Keamanan Aplikasi 50/60, Permintaan Fitur 46/60, Performa Aplikasi 44/60. Dibobot dengan jumlah ulasan setiap label di dataset, perkiraan ketepatan label seluruh dataset sekitar 90 persen (sekitar 10 persen salah label). Dari 50 ketidakcocokan, 40 adalah ulasan yang menurut pemeriksa manual seharusnya dibuang (pujian atau permintaan umum, dua topik, layanan akun), dan 10 adalah label yang salah.
+- Hasil pada versi sebelum putaran kedua: label aturan sama dengan label manual pada 250 dari 300 ulasan. Ketepatan per label aturan: Bug Aplikasi 58/60, Desain Antarmuka 52/60, Keamanan Aplikasi 50/60, Permintaan Fitur 46/60, Performa Aplikasi 44/60. Dibobot dengan jumlah ulasan setiap label di dataset, perkiraan ketepatan label seluruh dataset sekitar 90 persen (sekitar 10 persen salah label). Dari 50 ketidakcocokan, 40 adalah ulasan yang menurut pemeriksa manual seharusnya dibuang (pujian atau permintaan umum, dua topik, layanan akun), dan 10 adalah label yang salah.
+- Ke-50 ketidakcocokan sudah dimasukkan sebagai koreksi di notebook 00 pada putaran kedua, sehingga dataset sekarang memuat 260 ulasan test set manual (40 `TIDAK_RELEVAN` dibuang) dengan label yang sama dengan label manualnya. Test set ini dipakai untuk menilai model, bukan lagi untuk mengukur kualitas label.
 - Angka ini memakai standar pemeriksaan yang lebih ketat daripada cek sampel sebelumnya (ulasan dua topik dan permintaan umum dihitung salah), sehingga tidak dapat dibandingkan langsung dengan perkiraan 7 persen dari audit 30 Nov 2026.
 
 ## Pemeriksaan manual
@@ -139,5 +160,6 @@ Bagian 8 notebook 00 menampilkan 10 ulasan acak per label. Prosedur:
 | 30 Nov 2026 | Revisi 4: `security` dalam `kode security`/`security code` tidak dihitung sebagai Keamanan, pola Bug untuk saldo hilang setelah transfer atau top up dan status berhasil tetapi dana tidak masuk, `tambah`/`ditambah` dan kata kerja deskriptif (`menyediakan`, `disediakan`) hanya dihitung dalam bentuk permintaan, pola Bug untuk aplikasi yang kembali sendiri ke menu utama dan skin yang hilang, bobot `modern` turun ke 1, pola `Lainnya` baru (biaya dikenakan, layanan lambat, gratis biaya dan kuota transaksi, promo atau bonus, verifikasi wajah gagal, `jangan ada fitur`), aturan kata pertentangan | Audit output Kaggle versi 4 (30 sampai 40 ulasan per label, tiga sampel acak) masih menemukan salah label sistematis pada empat label minoritas. Dari 533 ulasan label minoritas yang dibuang revisi ini, cek 30 sampel acak: 22 memang salah label, 3 sebenarnya benar, 5 ambigu. Cek akhir 30 ulasan acak per label setelah revisi: Bug 1/30, Performa 4/30, Keamanan 4/30, Permintaan Fitur 6/30, Desain 4/30. Full run lokal: 31.082 berlabel (Bug 20.065, Performa 5.407, Keamanan 3.252, Permintaan Fitur 1.621, Desain 737) |
 
 | 4 Des 2026 | Koreksi manual berbantuan model: 1.791 ulasan yang labelnya ditolak model *cross-validation* diperiksa, 960 dikoreksi lewat daftar kunci teks di notebook 00 (bagian 6.5). Pedoman Keamanan Aplikasi diperjelas (penolakan oleh sistem keamanan termasuk Keamanan; akun diblokir dan ganti nomor dibuang). Test set berlabel manual 300 ulasan di notebook 02 | Sisa salah label sekitar 7 persen pada audit sebelumnya tidak dapat diperbaiki lagi dengan aturan kata kunci tanpa merusak ulasan yang sudah benar. Uji lokal: 30.386 berlabel (Bug 19.954, Performa 5.158, Keamanan 3.096, Permintaan Fitur 1.517, Desain 661) setelah notebook 00, 30.362 setelah notebook 01; perkiraan ketepatan label dari test set manual sekitar 90 persen |
+| 5 Des 2026 | Putaran kedua koreksi manual: detektor risiko, sekitar 6.400 ulasan dibaca, 2.360 koreksi tambahan (total 3.320), dua aturan lanjutan Bug (server atau jaringan bermasalah ke Performa, verifikasi identitas dibuang), standar event dan pujian diperjelas | Target salah label di bawah 3 persen. Uji lokal: 28.421 ulasan setelah notebook 01; audit acak buta 400 ulasan memperkirakan salah label 8,9 persen (sebelumnya sekitar 10 persen); target belum tercapai karena sisa kesalahan tersebar di Bug Aplikasi |
 
 Tambahkan baris baru setiap kali kamus atau ambang diubah.
