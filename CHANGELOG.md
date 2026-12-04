@@ -32,6 +32,8 @@ Notebook 00 (bagian 6.5 baru):
 - Full run lokal putaran pertama: 30.386 berlabel (Bug 19.954, Performa 5.158, Keamanan 3.096, Permintaan Fitur 1.517, Desain 661).
 - Putaran kedua (5 Des 2026, target salah label di bawah 3 persen): sekitar 6.000 ulasan berisiko dibaca lagi, total koreksi 3.320 (2.530 dibuang, 790 pindah label). Dua aturan lanjutan hanya untuk Bug tanpa masalah uang: server atau jaringan bermasalah ke Performa (381), verifikasi identitas atau upgrade akun dibuang (117). Kolom baru `label_keyword`.
 - Full run lokal putaran kedua: notebook 00 28.445 berlabel, notebook 01 28.421 (Bug 19.907, Performa 4.244, Keamanan 2.494, Permintaan Fitur 1.181, Desain 595).
+- Putaran ketiga (5 Des 2026): seluruh 18.653 ulasan Bug Aplikasi yang tersisa dibaca manual. 2.687 koreksi tambahan (1.390 ke Performa, 1.160 dibuang, 115 ke Keamanan, 22 ke label lain), total koreksi 6.007 (3.690 dibuang, 2.317 pindah label).
+- Full run lokal putaran ketiga: notebook 00 27.285 berlabel, notebook 01 27.261 (Bug 17.220, Performa 5.634, Keamanan 2.609, Permintaan Fitur 1.200, Desain 598).
 
 Notebook 02:
 
@@ -39,8 +41,9 @@ Notebook 02:
 - Test set berlabel manual 300 ulasan (60 per label aturan, dilabeli tanpa melihat label aturan) selalu ditempatkan di data uji. Kolom baru `text_key` dan `label_manual` di `dataset_split.csv`, file baru `manual_test_set.csv`.
 - Label aturan sama dengan label manual pada 250 dari 300 ulasan. Ke-50 perbedaan dijadikan koreksi di notebook 00 (40 tidak relevan dibuang, 10 pindah label), sehingga test set manual berisi 260 ulasan.
 - Audit acak buta baru 400 ulasan (`LABEL_AUDIT_RAW`, tabel `label_quality`): perkiraan salah label berbobot 8,9 persen (Bug 158/176 benar, Performa 86/92, Keamanan 48/50, Desain 38/40, Permintaan Fitur 37/40). Target 3 persen belum tercapai; sisa kesalahan terutama Bug yang sebenarnya keluhan layanan atau ambigu.
+- Audit acak buta ketiga setelah putaran ketiga (`LABEL_AUDIT_3_RAW`, 400 ulasan acak sederhana): label cocok 372/400, perkiraan salah label berbobot 6,9 persen (Bug 238/251, Performa 65/73, Keamanan 41/44, Desain 11/14, Permintaan Fitur 17/18). Target 3 persen belum tercapai; 13 dari 28 ketidakcocokan adalah kasus batas Bug dengan Performa. Uji lokal putaran ketiga: latih 18.901, validasi 2.708, uji 5.652; fitur kata 30.268, char 13.691.
 
-Notebook 03 dan 04: membaca kolom `split` baru (`train`, `val`, `test`). Model dan embedding tetap hanya dilatih pada `train` dan diuji pada `test`; `val` disimpan untuk notebook 05 dan Part 2. Uji lokal notebook 03 (label putaran kedua): terbaik tetap Linear SVM + TF-IDF kata, F1 macro 0,9630 (sebelumnya 0,9647 dengan label lama). Uji lokal notebook 04: Logistic Regression mean vector F1 macro Word2Vec 0,8677, FastText 0,8628. Angka resmi dan teks analisis notebook 03 dan 04 diperbarui setelah Save Version.
+Notebook 03 dan 04: membaca kolom `split` baru (`train`, `val`, `test`). Model dan embedding tetap hanya dilatih pada `train` dan diuji pada `test`; `val` disimpan untuk notebook 05 dan Part 2. Uji lokal notebook 03 (label putaran kedua): terbaik tetap Linear SVM + TF-IDF kata, F1 macro 0,9630 (sebelumnya 0,9647 dengan label lama). Uji lokal notebook 04: Logistic Regression mean vector F1 macro Word2Vec 0,8677, FastText 0,8628. Dengan label putaran ketiga: notebook 03 terbaik Linear SVM + TF-IDF kata F1 macro 0,9317 (putaran kedua 0,9630; kesalahan terbanyak antara Bug dan Performa), notebook 04 Word2Vec 0,8472, FastText 0,8434. Angka resmi dan teks analisis notebook 03 dan 04 diperbarui setelah Save Version.
 
 Dokumen: [docs/03-labeling-guidelines.md](docs/03-labeling-guidelines.md) (koreksi manual, test set manual, Keamanan Aplikasi diperjelas), [docs/02-dataset.md](docs/02-dataset.md), [docs/05-feature-extraction.md](docs/05-feature-extraction.md), [docs/08-kaggle-workflow.md](docs/08-kaggle-workflow.md).
 

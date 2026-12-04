@@ -128,6 +128,21 @@ Standar yang dipakai saat membaca, selain tabel pola di atas:
 
 **Target 3 persen belum tercapai.** Sisa kesalahan hampir seluruhnya ada di Bug Aplikasi, yang memuat 70 persen data, dan tersebar merata: ulasan dua topik (error dan layanan CS, lambat dan saldo tidak masuk), keluhan event, dan kasus batas Bug dengan Performa. Pola ini tidak dapat diperbaiki dengan satu aturan tanpa ikut mengubah ulasan yang sudah benar, dan detektor risiko tidak lagi memisahkan salah label dengan baik pada sisa antrean. Menurunkannya lebih jauh membutuhkan pembacaan sebagian besar dari sekitar 19.000 ulasan Bug Aplikasi. Karena itu penilaian model juga memakai test set berlabel manual di bawah ini.
 
+## Putaran ketiga: baca ulang seluruh Bug Aplikasi (5 Des 2026)
+
+Karena sisa kesalahan putaran kedua terkumpul di Bug Aplikasi, seluruh 18.653 ulasan Bug Aplikasi yang tersisa dibaca satu per satu (bukan hanya yang berisiko). Hasilnya 2.687 koreksi tambahan: 1.390 pindah ke Performa Aplikasi, 1.160 dibuang, 115 pindah ke Keamanan Aplikasi, 19 ke Permintaan Fitur, dan 3 ke Desain Antarmuka. Total koreksi di notebook 00 menjadi 6.007 (3.690 dibuang, 2.317 pindah label).
+
+Standar yang dipertegas pada putaran ini:
+
+- Performa Aplikasi: aplikasi memberi pesan jaringan, koneksi, atau server bermasalah ("gagal memuat konten", "sedang banyak transaksi", "sistem sibuk", "500 terjadi kesalahan", maintenance) tanpa uang yang hilang; lambat, *lag*, *freeze*, layar tidak bisa ditekan atau digulir, *loading* lama, berhenti di logo, layar putih atau hitam; aplikasi jalan dengan wifi tetapi tidak dengan data seluler.
+- Tetap Bug Aplikasi: saldo, top up, atau transfer tidak masuk atau lama masuk; aplikasi keluar sendiri (*force close*), *logout* sendiri, gagal login dengan kode atau PIN yang benar; error saat event.
+- Dibuang: ganti nomor, nomor hilang atau tidak aktif, ganti perangkat, akun diblokir atau dibekukan; verifikasi wajah atau KTP dan upgrade premium; *paylater*, cicilan, dan pinjaman; biaya dan harga; promo, voucher, *cashback*, koin, poin, hadiah, skin, gim di dalam aplikasi, dan event; keluhan yang sudah selesai, pujian, keluhan CS saja, kesalahan pengguna, kabar dari orang lain, dua topik berbeda; penarikan dari aplikasi pihak ketiga dan top up gim.
+- Keamanan Aplikasi: peringatan "aktivitas tidak wajar" atau "mencurigakan", deteksi perangkat dimodifikasi atau *root*, potongan saldo tanpa transaksi, notifikasi atau OTP yang tidak diminta, akun dikunci sementara (misalnya "tunggu 60 menit").
+
+**Hasil (uji lokal, menunggu Save Version).** Dataset menjadi 27.285 berlabel setelah notebook 00 dan 27.261 setelah notebook 01 (Bug 17.220, Performa 5.634, Keamanan 2.609, Permintaan Fitur 1.200, Desain 598). Audit acak buta ketiga (notebook 02, bagian 4.1, `LABEL_AUDIT_3_RAW`): 400 ulasan acak sederhana di luar audit 1 dan 2, dilabeli tanpa melihat label dataset. Label dataset cocok pada 372 dari 400 ulasan: Bug Aplikasi 238/251 (94,8 persen), Performa Aplikasi 65/73 (89,0), Keamanan Aplikasi 41/44 (93,2), Desain Antarmuka 11/14 (78,6), Permintaan Fitur 17/18 (94,4). Perkiraan salah label berbobot **6,9 persen** (putaran kedua 8,9 persen).
+
+**Target 3 persen belum tercapai.** Dari 28 ketidakcocokan, 13 adalah kasus batas Bug Aplikasi dengan Performa Aplikasi (misalnya "error padahal jaringan bagus" atau "lama *loading* lalu *logout* sendiri") yang dapat dibaca ke dua arah, dan 15 sisanya ulasan yang seharusnya dibuang atau pindah label. Dengan audit 400 ulasan, ketidakpastian perkiraan sekitar plus minus 2,5 poin persen.
+
 ## Test set berlabel manual
 
 Untuk penilaian yang tidak bergantung pada aturan, 300 ulasan diberi label manual tanpa melihat label aturan (notebook 02 bagian 4.1):
@@ -161,5 +176,6 @@ Bagian 8 notebook 00 menampilkan 10 ulasan acak per label. Prosedur:
 
 | 4 Des 2026 | Koreksi manual berbantuan model: 1.791 ulasan yang labelnya ditolak model *cross-validation* diperiksa, 960 dikoreksi lewat daftar kunci teks di notebook 00 (bagian 6.5). Pedoman Keamanan Aplikasi diperjelas (penolakan oleh sistem keamanan termasuk Keamanan; akun diblokir dan ganti nomor dibuang). Test set berlabel manual 300 ulasan di notebook 02 | Sisa salah label sekitar 7 persen pada audit sebelumnya tidak dapat diperbaiki lagi dengan aturan kata kunci tanpa merusak ulasan yang sudah benar. Uji lokal: 30.386 berlabel (Bug 19.954, Performa 5.158, Keamanan 3.096, Permintaan Fitur 1.517, Desain 661) setelah notebook 00, 30.362 setelah notebook 01; perkiraan ketepatan label dari test set manual sekitar 90 persen |
 | 5 Des 2026 | Putaran kedua koreksi manual: detektor risiko, sekitar 6.400 ulasan dibaca, 2.360 koreksi tambahan (total 3.320), dua aturan lanjutan Bug (server atau jaringan bermasalah ke Performa, verifikasi identitas dibuang), standar event dan pujian diperjelas | Target salah label di bawah 3 persen. Uji lokal: 28.421 ulasan setelah notebook 01; audit acak buta 400 ulasan memperkirakan salah label 8,9 persen (sebelumnya sekitar 10 persen); target belum tercapai karena sisa kesalahan tersebar di Bug Aplikasi |
+| 5 Des 2026 | Putaran ketiga: seluruh 18.653 ulasan Bug Aplikasi yang tersisa dibaca manual, 2.687 koreksi tambahan (total 6.007), standar Performa, Bug, dibuang, dan Keamanan dipertegas | Target salah label di bawah 3 persen. Uji lokal: 27.261 ulasan setelah notebook 01; audit acak buta ketiga 400 ulasan memperkirakan salah label 6,9 persen; target belum tercapai, hampir setengah sisa ketidakcocokan adalah kasus batas Bug dengan Performa |
 
 Tambahkan baris baru setiap kali kamus atau ambang diubah.
