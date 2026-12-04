@@ -23,7 +23,7 @@ Konvensi:
 
 ### Koreksi label berbantuan model, test set manual, dan split validasi (4 Des 2026)
 
-Pull request: menyusul. Mengapa: sisa salah label sekitar 7 persen dari audit 30 Nov 2026 belum diperbaiki, dan Part 2 membutuhkan data validasi untuk *early stopping* serta pemeriksaan *overfitting*, ditambah penilaian yang tidak bergantung pada label aturan.
+Pull request: [#20](https://github.com/zhafrandzaky/app-feedback-classifier/pull/20). Mengapa: sisa salah label sekitar 7 persen dari audit 30 Nov 2026 belum diperbaiki, dan Part 2 membutuhkan data validasi untuk *early stopping* serta pemeriksaan *overfitting*, ditambah penilaian yang tidak bergantung pada label aturan.
 
 Notebook 00 (bagian 6.5 baru):
 
