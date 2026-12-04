@@ -43,7 +43,7 @@ Notebook mencari file yang dibutuhkan di `/kaggle/input` dengan `glob`. Jika ada
 01_eda_preprocessing     -> clean_dataset_part1.csv
         |
         v
-02_text_representation  -> dataset_split.csv (split latih dan uji), representation_config.json
+02_text_representation  -> dataset_split.csv (split latih, validasi, uji), manual_test_set.csv, representation_config.json
         |
         v
 03_classical_ml          -> model_results.csv, confusion matrix, best_model.joblib

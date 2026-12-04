@@ -21,6 +21,26 @@ Konvensi:
 
 ## Belum dirilis
 
+### Koreksi label berbantuan model, test set manual, dan split validasi (4 Des 2026)
+
+Pull request: menyusul. Mengapa: sisa salah label sekitar 7 persen dari audit 30 Nov 2026 belum diperbaiki, dan Part 2 membutuhkan data validasi untuk *early stopping* serta pemeriksaan *overfitting*, ditambah penilaian yang tidak bergantung pada label aturan.
+
+Notebook 00 (bagian 6.5 baru):
+
+- Seluruh dataset diprediksi dengan *cross-validation* 5 *fold* berbasis grup oleh tiga model (Linear SVM + TF-IDF kata, Logistic Regression + BoW, Linear SVM + TF-IDF char). Ulasan yang labelnya ditolak minimal satu model dibaca manual, dua putaran: 1.791 diperiksa, 960 dikoreksi (696 dibuang, 197 ke Bug Aplikasi, 32 ke Performa Aplikasi, 20 ke Keamanan Aplikasi, 12 ke Permintaan Fitur, 3 ke Desain Antarmuka).
+- Koreksi disimpan sebagai kunci teks (12 karakter awal SHA-1) di notebook, bukan edit CSV, sehingga reproducible. Output baru `label_overrides_applied.csv`.
+- Full run lokal: 30.386 berlabel (Bug 19.954, Performa 5.158, Keamanan 3.096, Permintaan Fitur 1.517, Desain 661).
+
+Notebook 02:
+
+- Split menjadi latih, validasi, dan uji (sekitar 70/10/20): fold pertama dari 5 `StratifiedGroupKFold` sebagai uji, lalu fold pertama dari 8 pada sisanya sebagai validasi. Uji lokal: 21.016 / 2.994 / 6.352, 0 `clean_text` bocor antarbagian.
+- Test set berlabel manual 300 ulasan (60 per label aturan, dilabeli tanpa melihat label aturan) selalu ditempatkan di data uji. Kolom baru `text_key` dan `label_manual` di `dataset_split.csv`, file baru `manual_test_set.csv`.
+- Label aturan sama dengan label manual pada 250 dari 300 ulasan; perkiraan ketepatan label seluruh dataset sekitar 90 persen (berbobot jumlah per label).
+
+Notebook 03 dan 04: membaca kolom `split` baru (`train`, `val`, `test`). Model dan embedding tetap hanya dilatih pada `train` dan diuji pada `test`; `val` disimpan untuk notebook 05 dan Part 2. Uji lokal notebook 03: terbaik tetap Linear SVM + TF-IDF kata, F1 macro 0,9828 (sebelumnya 0,9647 dengan label lama). Angka resmi dan teks analisis notebook 03 dan 04 diperbarui setelah Save Version.
+
+Dokumen: [docs/03-labeling-guidelines.md](docs/03-labeling-guidelines.md) (koreksi manual, test set manual, Keamanan Aplikasi diperjelas), [docs/02-dataset.md](docs/02-dataset.md), [docs/05-feature-extraction.md](docs/05-feature-extraction.md), [docs/08-kaggle-workflow.md](docs/08-kaggle-workflow.md).
+
 ### Audit menyeluruh notebook 00 sampai 02 (30 Nov 2026)
 
 [PR #13](https://github.com/zhafrandzaky/app-feedback-classifier/pull/13), di-merge 2026-12-01 ([b9e07cc](https://github.com/zhafrandzaky/app-feedback-classifier/commit/b9e07cc)). Mengapa: sebelum dataset split dibuat dan notebook 03 dimulai, seluruh output resmi hari ini (notebook 00 v4, notebook 01 v6, notebook 02 v4) diaudit sekali secara menyeluruh agar tidak perlu menjalankan ulang Kaggle berkali-kali.
