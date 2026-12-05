@@ -13,7 +13,7 @@ Status: rencana, menunggu konfirmasi asisten praktikum. Isi dokumen ini diperbar
 |---|---|---|
 | Deep learning | LSTM atau BiLSTM, CNN teks | Embedding dari Word2Vec notebook 04 atau dilatih ulang |
 | Transformer | IndoBERT (`indobenchmark/indobert-base-p1`), IndoBERTweet, atau DistilBERT multibahasa | Fine-tuning di Kaggle dengan GPU |
-| Pembanding | Model klasik terbaik dari notebook 03 | Dipakai sebagai baseline |
+| Pembanding | Model klasik terbaik dari notebook 03, dirangkum ulang di notebook 05 (`part1_baseline.csv`: F1 macro validasi, uji, dan test set manual) | Dipakai sebagai baseline |
 
 Evaluasi memakai split yang sama dengan Part 1 agar perbandingan adil, dengan macro F1 sebagai metrik utama.
 

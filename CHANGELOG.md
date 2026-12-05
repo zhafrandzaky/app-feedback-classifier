@@ -21,6 +21,18 @@ Konvensi:
 
 ## Belum dirilis
 
+### Notebook 05: hasil lengkap Part 1 dan pemeriksaan overfitting (5 Des 2026)
+
+Mengapa: hasil Part 1 tersebar di lima notebook, notebook 03 hanya mengukur data uji, dan Part 2 membutuhkan satu tabel pembanding resmi. Pengguna meminta satu notebook berisi seluruh hasil Part 1 beserta pemeriksaan overfitting.
+
+- Notebook baru `notebooks/05_part1_results.ipynb` (Kaggle `05-part1-results-app-feedback`): statistik dataset dan EDA, hasil preprocessing per tahap, jumlah fitur dan contoh sparse, 12 kombinasi model dan representasi dilatih ulang dengan parameter notebook 03, confusion matrix ke-12 kombinasi, F1 per label, analisis kesalahan, dan Word2Vec serta FastText (vektor dibuka dari output notebook 04).
+- Pemeriksaan overfitting: skor latih, validasi, dan uji setiap model dengan diagnosis otomatis (ambang 0,03 dan 0,08 pada selisih F1 macro latih dan validasi), validasi silang 5 fold ke-12 kombinasi, learning curve, kurva validasi parameter regularisasi model terbaik, dan kesimpulan per model.
+- Skor pada test set manual 260 ulasan untuk setiap model.
+- Model terbaik dipilih dengan F1 macro validasi lalu dikonfirmasi dengan data uji, validasi silang, dan test set manual. Output `part1_baseline.csv` dan `part1_summary.json` menjadi pembanding resmi Part 2.
+- Uji lokal full run (scikit-learn 1.6.1, data identik dengan Save Version 5 Des): F1 macro uji ke-12 kombinasi sama persis dengan notebook 03 v3 (selisih 0), Linear SVM + TF-IDF kata tetap terbaik juga menurut data validasi. Angka resmi menunggu Save Version notebook 05.
+
+Dokumen: [docs/06-classical-ml.md](docs/06-classical-ml.md), [docs/08-kaggle-workflow.md](docs/08-kaggle-workflow.md), [docs/09-part2-roadmap.md](docs/09-part2-roadmap.md), [notebooks/README.md](notebooks/README.md), [README.md](README.md).
+
 ### Analisis notebook 03 dan 04 dengan angka Save Version v3 (5 Des 2026)
 
 Mengapa: setelah koreksi label tiga putaran dan split latih, validasi, dan uji, notebook 00 sampai 04 dijalankan ulang di Kaggle (lihat [Angka resmi Kaggle](#angka-resmi-kaggle)). Teks analisis notebook 03 (bagian 14) dan 04 (bagian 13.1) masih memakai angka Save Version lama.

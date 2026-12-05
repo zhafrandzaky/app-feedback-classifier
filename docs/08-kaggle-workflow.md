@@ -49,6 +49,8 @@ Notebook mencari file yang dibutuhkan di `/kaggle/input` dengan `glob`. Jika ada
 03_classical_ml          -> model_results.csv, confusion matrix, best_model.joblib
         |
 04_word_embedding        -> vektor Word2Vec dan FastText, tabel kemiripan, plot (Input: dataset_split.csv)
+        |
+05_part1_results         -> hasil lengkap Part 1, pemeriksaan overfitting, part1_baseline.csv (Input: output 00 sampai 04)
 ```
 
 ## Langkah notebook 00
@@ -98,6 +100,17 @@ Jika notebook 00 perlu dijalankan ulang (misalnya kamus kata kunci diperbaiki) t
 4. Opsional: Run All sebagai smoke test (3.000 ulasan latih, 750 uji, 3 epoch).
 5. Save Version (Save and Run All). Seluruh data latih dan uji, 20 epoch.
 6. Output berisi `word2vec.kv`, `fasttext.kv`, `fasttext.kv.vectors_ngrams.npy`, `embedding_summary.csv`, `similar_words.csv`, `similar_words_long.csv`, `word_pair_similarity.csv`, `oov_test_words.csv`, `typo_robustness.csv`, `plot_words.csv`, `cluster_quality.csv`, `embedding_classification.csv`, `embedding_config.json`, dan folder `figures/`.
+
+## Langkah notebook 05
+
+1. Impor `notebooks/05_part1_results.ipynb` ke notebook Kaggle baru `05-part1-results-app-feedback` (File, Import Notebook).
+2. Add Input:
+   - Datasets: `app-feedback-ewallet-split` (wajib), `app-feedback-ewallet-clean` (wajib), `app-feedback-ewallet-reviews` (opsional, untuk tabel alur data).
+   - Notebooks: `04-word-embedding-app-feedback` (wajib, vektor Word2Vec dan FastText) dan `03-ml-classification-app-feedback` (opsional, pemeriksaan bahwa hasil latih ulang sama dengan notebook 03).
+3. Internet tidak diperlukan. Accelerator: None.
+4. Opsional: Run All sebagai smoke test (3.000 latih, 500 validasi, 750 uji, Random Forest 50 pohon, validasi silang 3 fold), sekitar 1 menit.
+5. Save Version (Save and Run All). Seluruh data, Random Forest 300 pohon, validasi silang 5 fold untuk 12 kombinasi, learning curve 5 titik; sekitar 10 sampai 20 menit di CPU.
+6. Output berisi `part1_baseline.csv`, `part1_summary.json`, `all_scores.csv`, `overfitting_check.csv`, `cv_results_all.csv`, `cv_summary.csv`, `learning_curve.csv`, `validation_curve.csv`, `manual_test_scores.csv`, `best_model_part1.joblib`, tabel ringkasan lain, dan 14 grafik di `figures/`. Output ini menjadi pembanding resmi notebook Part 2.
 
 ## Menghubungkan notebook berikutnya
 

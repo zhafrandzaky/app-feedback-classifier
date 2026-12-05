@@ -161,3 +161,17 @@ Pasangan paling sering tertukar: Performa diprediksi Bug (142, atau 12,38 persen
 |---|---|---:|---|
 | v1 (`scriptVersionId` 376636986), v2 (376851734) | split "v5 group split", latih 24.853 / uji 6.205, label aturan | 0,9647 | Part 1 sebelum koreksi label manual |
 | v3 "v3 train val test" | split versi 2, latih 18.901 / validasi 2.708 / uji 5.652 | 0,9317 | Versi resmi saat ini |
+
+## Pemeriksaan overfitting (notebook 05)
+
+Notebook 03 hanya mengukur data uji. Notebook `05_part1_results.ipynb` melatih ulang ke-12 kombinasi dengan parameter yang sama (hasil uji lokal identik dengan Save Version v3 notebook 03) lalu menambahkan:
+
+- skor F1 macro dan accuracy pada data latih, validasi, dan uji untuk setiap kombinasi, dengan diagnosis otomatis: underfit jika F1 latih di bawah 0,80; sehat jika selisih latih dan validasi paling banyak 0,03; sedikit overfit jika 0,03 sampai 0,08; overfit jika di atas 0,08;
+- validasi silang 5 fold `StratifiedGroupKFold` (grup `clean_text`) untuk ke-12 kombinasi, bukan hanya model terbaik;
+- learning curve 5 titik (10, 25, 50, 75, 100 persen data latih) untuk representasi terbaik setiap model;
+- kurva validasi parameter regularisasi model terbaik (`C` untuk Linear SVM);
+- skor pada test set manual 260 ulasan;
+- pemilihan model terbaik berdasarkan F1 macro **validasi** (bukan uji), dikonfirmasi dengan data uji, validasi silang, dan test set manual.
+
+Ambang diagnosis adalah pilihan kelompok dan dijelaskan di notebook. Angka resmi ditulis di sini setelah Save Version notebook 05.
+
