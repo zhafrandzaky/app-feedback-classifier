@@ -31,7 +31,7 @@ Notebook mencari file yang dibutuhkan di `/kaggle/input` dengan `glob`. Jika ada
 ## Prasyarat
 
 - Akun Kaggle terverifikasi nomor telepon (dibutuhkan untuk menyalakan Internet).
-- Accelerator: None untuk Part 1. GPU untuk Transformer di Part 2.
+- Accelerator: None untuk Part 1. GPU untuk notebook 06 (BiLSTM) dan Transformer di Part 2.
 
 ## Urutan
 
@@ -111,6 +111,17 @@ Jika notebook 00 perlu dijalankan ulang (misalnya kamus kata kunci diperbaiki) t
 4. Opsional: Run All sebagai smoke test (3.000 latih, 500 validasi, 750 uji, Random Forest 50 pohon, validasi silang 3 fold), sekitar 1 menit.
 5. Save Version (Save and Run All). Seluruh data, Random Forest 300 pohon, validasi silang 5 fold untuk 12 kombinasi, learning curve 5 titik; sekitar 10 sampai 20 menit di CPU.
 6. Output berisi `part1_baseline.csv`, `part1_summary.json`, `all_scores.csv`, `overfitting_check.csv`, `cv_results_all.csv`, `cv_summary.csv`, `learning_curve.csv`, `validation_curve.csv`, `manual_test_scores.csv`, `best_model_part1.joblib`, tabel ringkasan lain, dan 14 grafik di `figures/`. Output ini menjadi pembanding resmi notebook Part 2.
+
+## Langkah notebook 06
+
+1. Impor `notebooks/06_bilstm.ipynb` ke notebook Kaggle baru `06-bilstm-app-feedback` (File, Import Notebook).
+2. Add Input:
+   - Datasets: `app-feedback-ewallet-split` versi 2.
+   - Notebooks: `04-word-embedding-app-feedback` (vektor FastText dan Word2Vec) dan `05-part1-results-app-feedback` (baseline Part 1).
+3. Accelerator: GPU T4 x2 atau P100 (notebook tetap berjalan di CPU, tetapi lebih lambat). Internet tidak diperlukan (`torch` dan `gensim` sudah ada di image Kaggle).
+4. Opsional: Run All sebagai smoke test (3.000 latih, 500 validasi, 750 uji, 2 epoch).
+5. Save Version (Save and Run All). Seluruh data, maksimal 20 epoch dengan early stopping, empat varian, ditambah tiga seed stabilitas.
+6. Output berisi folder `model/` (`model.pt`, `vocab.json`, `model_config.json`), `dl_results.csv`, `part1_vs_part2_dl.csv`, `training_history.csv`, `overfitting_check.csv`, `seed_stability.csv`, `classification_report_best.csv`, `confusion_matrix_best.csv`, `test_predictions.csv`, `second_label_summary.csv`, `dl_summary.json`, dan 9 grafik di `figures/`.
 
 ## Menghubungkan notebook berikutnya
 

@@ -21,6 +21,17 @@ Konvensi:
 
 ## Belum dirilis
 
+### Notebook 06: BiLSTM dengan embedding FastText (5 Des 2026)
+
+Mengapa: ketentuan Part 2 mewajibkan model LSTM, BiLSTM, atau GRU dengan embedding Word2Vec atau FastText, lengkap dengan kurva loss dan accuracy, confusion matrix, dan classification report, yang dibandingkan dengan baseline Part 1.
+
+- Notebook baru `notebooks/06_bilstm.ipynb` (Kaggle `06-bilstm-app-feedback`, PyTorch): kosakata dari data latih, `MAX_LEN` 50, embedding diisi vektor FastText notebook 04 dan ikut di-fine-tune, BiLSTM 128 per arah dengan `pack_padded_sequence`, class weight balanced, early stopping pada F1 macro validasi.
+- Empat varian dengan seed dan urutan batch yang sama: BiLSTM + FastText, BiLSTM + Word2Vec, BiGRU + FastText, BiLSTM + embedding acak. Varian terbaik dipilih dengan F1 macro validasi.
+- Evaluasi: kurva per epoch, classification report, confusion matrix data uji dan test set manual, perbandingan dengan `part1_baseline.csv` notebook 05, pemeriksaan overfitting dengan ambang notebook 05, stabilitas tiga seed tambahan, analisis kesalahan, dan analisis label kedua (ambang 0,30) untuk aplikasi.
+- Model terbaik disimpan di `model/` (`model.pt`, `vocab.json`, `model_config.json`) dengan uji muat ulang, untuk backend aplikasi.
+- Dokumen baru `docs/13-deep-learning.md`; langkah Kaggle di `docs/08-kaggle-workflow.md`.
+- Split tidak dihitung ulang; angka resmi menunggu Save Version di Kaggle.
+
 ### Angka resmi notebook 05 dan perbaikan tabel alur data (5 Des 2026)
 
 Mengapa: Save Version v1 notebook 05 selesai (scriptVersionId 378370756). Angka resmi perlu dicatat di notebook dan dokumen, dan tabel alur data v1 salah menamai file scraping kedua sebagai "ulasan relevan" hasil filter, padahal itu scraping dengan urutan `Sort.MOST_RELEVANT`.

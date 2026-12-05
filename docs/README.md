@@ -18,6 +18,7 @@ Dokumentasi teknis dan non-teknis untuk proyek App Feedback Classifier, Kelompok
 | 10 | [Tim dan jadwal](10-team-and-timeline.md) | Anggota, pembagian tugas, tenggat |
 | 11 | [Panduan kontribusi](11-contributing.md) | Git, branch, commit, review |
 | 12 | [Deliverables dan presentasi](12-deliverables-and-presentation.md) | Isi folder pengumpulan, struktur laporan, presentasi |
+| 13 | [Deep learning](13-deep-learning.md) | BiLSTM dengan embedding FastText, varian pembanding, evaluasi, model untuk aplikasi |
 
 ## Status singkat
 
@@ -29,7 +30,8 @@ Dokumentasi teknis dan non-teknis untuk proyek App Feedback Classifier, Kelompok
 | Notebook 03 model ML klasik | Selesai, Save Version v3: Linear SVM + TF-IDF kata, F1 macro 0,9317 |
 | Notebook 04 word embedding | Selesai, Save Version v3: Word2Vec dan FastText, rata-rata vektor + LR F1 macro Word2Vec 0,8484, FastText 0,8435 |
 | Laporan Part 1 | Selesai, dikumpulkan 2 Desember 2026 (angka Save Version lama) |
-| Part 2 | Menunggu konfirmasi asisten praktikum |
+| Notebook 05 hasil lengkap Part 1 | Selesai, Save Version v2: baseline Part 2 Linear SVM + TF-IDF kata, F1 macro validasi 0,9396, uji 0,9317, test set manual 0,9059 |
+| Notebook 06 BiLSTM + FastText | Selesai ditulis dan diuji lokal, menunggu Save Version di Kaggle (GPU) |
 
 Tenggat Part 1: 2 Desember 2026.
 
