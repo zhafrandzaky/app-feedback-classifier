@@ -21,6 +21,14 @@ Konvensi:
 
 ## Belum dirilis
 
+### Angka resmi notebook 08 (5 Des 2026)
+
+Mengapa: Save Version v1 notebook 08 selesai di Kaggle (scriptVersionId 378499373, CPU, 3 menit 36 detik). Angka resmi perlu dicatat di notebook dan dokumen.
+
+- Notebook 08 bagian 18 (penafsiran) ditulis dengan angka v1: IndoBERTweet vs Linear SVM accuracy uji 0,9448 vs 0,9356 (McNemar p Holm 0,0074), F1 macro uji +0,0061 dengan interval *bootstrap* [-0,0033; +0,0150] (belum nyata); vs BiLSTM nyata (+0,0153). Ulasan lebih dari 50 kata +0,0476 F1 terhadap SVM. Pertukaran Bug-Performa 70-73 persen kesalahan. Biaya CPU 2 thread: SVM 0,98 ms, BiLSTM 1,96 ms, IndoBERTweet 81,6 ms per ulasan.
+- `docs/15-comparison.md` bagian Hasil, status di `docs/README.md` dan `notebooks/README.md`.
+- Hanya markdown yang berubah; kode notebook sama dengan v1.
+
 ### Notebook 08: perbandingan Part 1 vs Part 2 (5 Des 2026)
 
 Mengapa: ketentuan Part 2 mewajibkan tabel perbandingan Part 1 vs Part 2. Laporan dan jurnal juga membutuhkan bukti apakah selisih antarmodel nyata, serta analisis kesalahan bersama dan biaya *deployment*.

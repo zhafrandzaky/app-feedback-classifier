@@ -2,7 +2,7 @@
 
 Notebook: [`notebooks/08_comparison.ipynb`](../notebooks/08_comparison.ipynb), Kaggle `08-comparison-app-feedback`.
 
-Status: ditulis, menunggu Save Version di Kaggle. Uji lokal (smoke dan full) dengan output Kaggle resmi notebook 05 v2, 06 v1, dan 07 v2 berjalan tanpa galat.
+Status: selesai. Angka resmi dari Save Version v1 (Kaggle, 5 Des 2026, scriptVersionId 378499373, CPU, 3 menit 36 detik).
 
 ## Tujuan
 
@@ -55,4 +55,30 @@ IndoBERTweet base (`ziona-zyy/indobertweet-app-feedback-ewallet`), sesuai aturan
 
 ## Hasil
 
-Angka resmi (interval kepercayaan, uji McNemar, kecepatan) ditulis setelah Save Version di Kaggle.
+Pemeriksaan: F1 hitung ulang sama dengan output notebook asal; file model BiLSTM dan IndoBERTweet memberi prediksi sama 100 persen.
+
+| Model | Accuracy uji | F1 macro uji | F1 validasi | F1 manual | Selisih latih-val | Ukuran | ms/ulasan CPU 2 thread |
+|---|---|---|---|---|---|---|---|
+| Linear SVM + TF-IDF kata (Part 1) | 0,9356 | 0,9317 | 0,9396 | 0,9059 | 0,0567 | 2,0 MB | 0,98 |
+| BiLSTM + FastText (Part 2) | 0,9282 | 0,9225 | 0,9332 | 0,9125 | 0,0451 | 2,5 MB | 1,96 |
+| IndoBERTweet base (Part 2, aplikasi) | 0,9448 | 0,9378 | 0,9489 | 0,9360 | 0,0463 | 443 MB | 81,6 |
+| IndoBERT base p1 (Part 2) | 0,9466 | 0,9411 | 0,9468 | 0,9403 | 0,0519 | - | - |
+
+Uji signifikansi (data uji):
+
+| Pasangan | Selisih F1 macro | Interval 95% *bootstrap* | McNemar p Holm | Kesimpulan |
+|---|---|---|---|---|
+| IndoBERTweet - SVM | +0,0061 | [-0,0033; +0,0150] | 0,0074 | Lebih banyak prediksi benar (nyata), selisih F1 macro belum nyata |
+| IndoBERTweet - BiLSTM | +0,0153 | [+0,0049; +0,0259] | < 0,001 | Nyata pada kedua uji |
+| BiLSTM - SVM | -0,0091 | [-0,0183; +0,0005] | 0,022 | SVM lebih banyak benar; F1 macro batas |
+
+Test set manual (260 ulasan): tidak ada pasangan yang berbeda nyata (IndoBERTweet vs SVM p Holm 0,116).
+
+Temuan lain:
+
+- Ulasan lebih dari 50 kata: F1 macro IndoBERTweet 0,9138, SVM 0,8661, BiLSTM 0,8469. Ulasan 1-10 kata: SVM sedikit lebih baik (0,9727 vs 0,9672).
+- Label tersulit Performa Aplikasi (F1 SVM 0,8798, BiLSTM 0,8789, IndoBERTweet 0,9007). Pertukaran Bug-Performa = 70-73 persen seluruh kesalahan ketiga model.
+- 146 ulasan uji (2,58 persen) salah menurut ketiga model; kappa antarmodel 0,89-0,90; *oracle* 0,9742.
+- Per aplikasi: IndoBERTweet terbaik di DANA, GoPay, ShopeePay; SVM sedikit lebih baik di OVO.
+
+Kesimpulan: IndoBERTweet dipakai aplikasi (terbaik menurut F1 validasi, unggul nyata dalam jumlah prediksi benar, terutama pada ulasan panjang dan label Performa). Linear SVM + TF-IDF tetap baseline yang sangat kuat dan efisien; selisih F1 macro-nya dengan Transformer kecil dan belum nyata. Penafsiran lengkap ada di notebook bagian 18.
