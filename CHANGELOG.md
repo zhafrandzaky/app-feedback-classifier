@@ -21,6 +21,14 @@ Konvensi:
 
 ## Belum dirilis
 
+### Angka resmi notebook 07 (5 Des 2026)
+
+Mengapa: Save Version v2 notebook 07 selesai di Kaggle (scriptVersionId 378451720, GPU T4, 40 menit 35 detik). Angka resmi perlu dicatat di notebook dan dokumen.
+
+- Notebook 07 bagian 20 (penafsiran) ditulis dengan angka v2: IndoBERTweet base terbaik menurut F1 validasi (0,9489), uji 0,9378 (accuracy 0,9448), test set manual 0,9360; IndoBERT p1 setara (0,9468 / 0,9411 / 0,9403, selisih di bawah variasi seed). Terhadap Linear SVM Part 1: uji +0,0061, manual +0,0301; terhadap BiLSTM notebook 06: uji +0,0153, manual +0,0235. Sedikit overfit (0,0463), stabilitas 3 seed F1 uji 0,9411 +/- 0,0042, label kedua 1,61 persen ulasan uji, model 443 MB, 73 ms per ulasan di CPU.
+- `docs/14-transformer.md` bagian Hasil, status di `docs/README.md`, `notebooks/README.md`, `models/README.md`, dan `docs/09-part2-roadmap.md`.
+- Hanya markdown yang berubah (bagian 20 dan satu kalimat alasan `MAX_LEN`); kode notebook sama dengan v2.
+
 ### Notebook 07: fine-tuning IndoBERT (5 Des 2026)
 
 Mengapa: ketentuan Part 2 mewajibkan *fine-tuning* model Transformer (IndoBERT atau sejenisnya) dengan kurva *loss* dan *accuracy*, *confusion matrix*, dan *classification report*, yang dibandingkan dengan Part 1. Aplikasi juga membutuhkan model dalam format yang dapat diunggah ke Hugging Face Hub.

@@ -2,7 +2,7 @@
 
 Notebook: [`notebooks/07_indobert.ipynb`](../notebooks/07_indobert.ipynb), Kaggle `07-indobert-app-feedback`.
 
-Status: ditulis, menunggu Save Version di Kaggle. Angka resmi diisi setelah Save Version selesai.
+Status: selesai. Angka resmi dari Save Version v2 (Kaggle, 5 Des 2026, scriptVersionId 378451720, GPU T4, 40 menit 35 detik).
 
 ## Tujuan
 
@@ -74,8 +74,27 @@ Folder `model/` di Output Save Version, format standar Hugging Face:
 | `tokenizer.json`, `tokenizer_config.json`, `vocab.txt`, `special_tokens_map.json` | *Tokenizer* |
 | `model_config.json` | Model dasar, `MAX_LEN`, aturan `clean_light`, ambang label kedua, skor, versi library |
 
-Cara memuat: `AutoTokenizer.from_pretrained(path)` dan `AutoModelForSequenceClassification.from_pretrained(path)`. Notebook bagian 17 menguji langkah ini dan memberi contoh fungsi `predict_texts`. Folder ini akan diunggah ke Hugging Face Hub (rencana, akun `ziona-zyy`) untuk *backend* Flask di Hugging Face Spaces.
+Cara memuat: `AutoTokenizer.from_pretrained(path)` dan `AutoModelForSequenceClassification.from_pretrained(path)`. Notebook bagian 17 menguji langkah ini dan memberi contoh fungsi `predict_texts`. Folder ini (IndoBERTweet, 443 MB) akan diunggah ke Hugging Face Hub (rencana, akun `ziona-zyy`) untuk *backend* Flask di Hugging Face Spaces.
 
 ## Hasil
 
-Belum ada. Diisi setelah Save Version pertama selesai, dengan nomor versi Kaggle sumbernya.
+Sumber: Save Version v2 notebook `07-indobert-app-feedback` (scriptVersionId 378451720), input split versi 2, output notebook 05 v2 dan notebook 06 v1. PyTorch 2.11, `transformers` 5.20.2.
+
+| Model | F1 latih | F1 validasi | F1 uji | Accuracy uji | F1 manual | Diagnosis |
+|---|---|---|---|---|---|---|
+| **IndoBERTweet base (terbaik)** | 0,9952 | 0,9489 | 0,9378 | 0,9448 | 0,9360 | sedikit overfit (0,0463) |
+| IndoBERT base p1 | 0,9987 | 0,9468 | 0,9411 | 0,9466 | 0,9403 | sedikit overfit (0,0519) |
+| Notebook 06: BiLSTM + FastText | 0,9783 | 0,9332 | 0,9225 | 0,9282 | 0,9125 | sedikit overfit (0,0451) |
+| Part 1: Linear SVM + TF-IDF kata | 0,9962 | 0,9396 | 0,9317 | 0,9356 | 0,9059 | sedikit overfit (0,0567) |
+
+- Kedua kandidat setara: selisih validasi (0,0021), uji (0,0033), dan manual (0,0043) lebih kecil dari dua kali simpangan baku antar-seed. IndoBERTweet disimpan karena F1 validasinya tertinggi (aturan pemilihan).
+- Selisih IndoBERTweet (F1 macro): terhadap Part 1 validasi +0,0093, uji +0,0061, manual +0,0301; terhadap notebook 06 validasi +0,0157, uji +0,0153, manual +0,0235.
+- F1 per label data uji: Permintaan Fitur 0,9529, Bug Aplikasi 0,9584, Desain Antarmuka 0,9236, Performa Aplikasi 0,9007, Keamanan Aplikasi 0,9533.
+- Epoch terbaik 4 dari 5; loss validasi terendah di epoch 2 lalu naik, F1 validasi tetap naik sampai epoch 4.
+- Stabilitas 3 seed (42 sampai 44): F1 validasi 0,9481 +/- 0,0018, uji 0,9411 +/- 0,0042, manual 0,9395 +/- 0,0035.
+- Kesalahan uji 312 dari 5.652 (5,52 persen); terbanyak Bug diprediksi Performa (133) dan Performa diprediksi Bug (94).
+- Label kedua (minimal 0,30) pada 91 ulasan uji (1,61 persen); pada ulasan salah yang memiliki label kedua, label aslinya selalu label kedua (100 persen). Akurasi top-2 0,9966.
+- 99,95 persen ulasan latih tidak terpotong oleh `MAX_LEN` 128; token `[UNK]` di bawah 0,02 persen.
+- Model 443 MB; prediksi satu ulasan di CPU 2 thread rata-rata 73 ms (p95 105 ms).
+
+Penafsiran lengkap ada di bagian 20 notebook.

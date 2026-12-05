@@ -33,7 +33,7 @@ Dokumentasi teknis dan non-teknis untuk proyek App Feedback Classifier, Kelompok
 | Laporan Part 1 | Selesai, dikumpulkan 2 Desember 2026 (angka Save Version lama) |
 | Notebook 05 hasil lengkap Part 1 | Selesai, Save Version v2: baseline Part 2 Linear SVM + TF-IDF kata, F1 macro validasi 0,9396, uji 0,9317, test set manual 0,9059 |
 | Notebook 06 BiLSTM + FastText | Selesai, Save Version v1: BiLSTM + FastText, F1 macro validasi 0,9332, uji 0,9225, test set manual 0,9125 |
-| Notebook 07 IndoBERT | Ditulis, menunggu Save Version di Kaggle (GPU, Internet aktif) |
+| Notebook 07 IndoBERT | Selesai, Save Version v2: IndoBERTweet base, F1 macro validasi 0,9489, uji 0,9378, test set manual 0,9360 (IndoBERT p1 setara: 0,9468 / 0,9411 / 0,9403) |
 
 Tenggat Part 1: 2 Desember 2026.
 
