@@ -173,5 +173,26 @@ Notebook 03 hanya mengukur data uji. Notebook `05_part1_results.ipynb` melatih u
 - skor pada test set manual 260 ulasan;
 - pemilihan model terbaik berdasarkan F1 macro **validasi** (bukan uji), dikonfirmasi dengan data uji, validasi silang, dan test set manual.
 
-Ambang diagnosis adalah pilihan kelompok dan dijelaskan di notebook. Angka resmi ditulis di sini setelah Save Version notebook 05.
+Ambang diagnosis adalah pilihan kelompok dan dijelaskan di notebook.
+
+### Hasil notebook 05 (Save Version v1)
+
+Sumber: Kaggle `05-part1-results-app-feedback` v1 "v1 part1 results" (5 Des 2026, scikit-learn 1.6.1), input split v2, clean v6, reviews v4, output notebook 03 v3 dan 04 v3. F1 macro uji ke-12 kombinasi sama persis dengan notebook 03 v3.
+
+| Model | Representasi | F1 latih | F1 validasi | F1 uji | Selisih latih-val | CV 5 fold | F1 manual | Diagnosis |
+|---|---|---|---|---|---|---|---|---|
+| Linear SVM | TF-IDF kata | 0,9962 | 0,9396 | 0,9317 | 0,0567 | 0,9398 +/- 0,0068 | 0,9059 | sedikit overfit |
+| Logistic Regression | BoW | 0,9942 | 0,9279 | 0,9223 | 0,0663 | 0,9338 +/- 0,0056 | 0,9013 | sedikit overfit |
+| Random Forest | BoW | 1,0000 | 0,8761 | 0,8841 | 0,1239 | 0,8756 +/- 0,0059 | 0,8615 | overfit |
+| Naive Bayes | BoW | 0,9227 | 0,8723 | 0,8759 | 0,0504 | 0,8656 +/- 0,0082 | 0,8935 | sedikit overfit |
+| LR + Word2Vec | rata-rata vektor | 0,8743 | 0,8547 | 0,8484 | 0,0196 | - | 0,8634 | sehat |
+| LR + FastText | rata-rata vektor | 0,8676 | 0,8473 | 0,8435 | 0,0203 | - | 0,8854 | sehat |
+
+Representasi setiap model di tabel adalah yang terbaik menurut F1 validasi. Ringkasan:
+
+- Linear SVM + TF-IDF kata tetap model terbaik, kini dipilih dengan data validasi dan peringkat 1 juga di data uji dan CV. Baseline resmi Part 2: F1 macro validasi 0,9396, uji 0,9317, test set manual 0,9059.
+- Diagnosis 12 kombinasi: 8 sedikit overfit, 3 overfit (semua Random Forest, F1 latih 1,0), 1 sehat (Naive Bayes + TF-IDF char).
+- Kurva validasi: F1 validasi Linear SVM tertinggi pada `C=1,0` (nilai yang dipakai); `C=0,3` memperkecil selisih menjadi 0,045 tetapi F1 validasi turun ke 0,9387.
+- Learning curve Linear SVM mendatar: +0,0041 dari 75 ke 100 persen data latih; selisih latih-validasi mengecil dari 0,110 (10 persen data) ke 0,057.
+- Test set manual (260 ulasan): peringkat 3 (0,9059) di bawah Logistic Regression + TF-IDF char (0,9159) dan Linear SVM + TF-IDF char (0,9093); selisih sekitar 2 sampai 3 ulasan sehingga belum bermakna.
 
