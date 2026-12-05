@@ -31,7 +31,7 @@ Notebook mencari file yang dibutuhkan di `/kaggle/input` dengan `glob`. Jika ada
 ## Prasyarat
 
 - Akun Kaggle terverifikasi nomor telepon (dibutuhkan untuk menyalakan Internet).
-- Accelerator: None untuk Part 1. GPU untuk notebook 06 (BiLSTM) dan notebook 07 (IndoBERT). Notebook 07 juga membutuhkan Internet aktif untuk mengunduh model dari Hugging Face Hub.
+- Accelerator: None untuk Part 1. GPU untuk notebook 06 (BiLSTM) dan notebook 07 (IndoBERT). Notebook 07 juga membutuhkan Internet aktif untuk mengunduh model dari Hugging Face Hub. Notebook 08 (perbandingan) cukup CPU tanpa Internet.
 
 ## Urutan
 
@@ -133,6 +133,17 @@ Jika notebook 00 perlu dijalankan ulang (misalnya kamus kata kunci diperbaiki) t
 4. Opsional: Run All sebagai smoke test (800 latih, 200 validasi, 300 uji, 2 epoch, satu seed tambahan), beberapa menit termasuk unduhan model.
 5. Save Version (Save and Run All). Seluruh data, maksimal 5 epoch dengan early stopping, dua kandidat, ditambah dua seed stabilitas untuk kandidat terbaik.
 6. Output berisi folder `model/` (format Hugging Face: `model.safetensors`, `config.json`, file tokenizer, `model_config.json`), `transformer_results.csv`, `part1_vs_part2_all.csv`, `training_history.csv`, `overfitting_check.csv`, `seed_stability.csv`, `classification_report_best.csv`, `confusion_matrix_best.csv`, `f1_per_label_vs_baselines.csv`, `test_predictions.csv`, `second_label_summary.csv`, `cpu_inference_speed.csv`, `attention_examples.csv`, `transformer_summary.json`, dan 10 grafik di `figures/`.
+
+## Langkah notebook 08
+
+1. Impor `notebooks/08_comparison.ipynb` ke notebook Kaggle baru `08-comparison-app-feedback` (File, Import Notebook).
+2. Add Input:
+   - Datasets: `app-feedback-ewallet-split` versi 2.
+   - Notebooks: `05-part1-results-app-feedback` (v2), `06-bilstm-app-feedback` (v1), dan `07-indobert-app-feedback` (v2).
+3. Accelerator: None. Internet: Off. Model dibaca dari input; kecepatan prediksi diukur di CPU 2 thread.
+4. Opsional: Run All sebagai smoke test (*bootstrap* 200 kali, 20 ulasan uji kecepatan), sekitar 2 menit.
+5. Save Version (Save and Run All). *Bootstrap* 2.000 kali, 200 ulasan uji kecepatan, 400 ulasan uji muat ulang IndoBERTweet; sekitar 3 sampai 5 menit.
+6. Output berisi tabel perbandingan dan analisis (`comparison_part1_part2.csv`, `mcnemar_tests.csv`, `bootstrap_ci.csv`, dan lainnya, lihat [15-comparison.md](15-comparison.md)), `comparison_summary.json`, dan 9 grafik di `figures/`.
 
 ## Menghubungkan notebook berikutnya
 

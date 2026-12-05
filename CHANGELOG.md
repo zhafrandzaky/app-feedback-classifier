@@ -21,6 +21,17 @@ Konvensi:
 
 ## Belum dirilis
 
+### Notebook 08: perbandingan Part 1 vs Part 2 (5 Des 2026)
+
+Mengapa: ketentuan Part 2 mewajibkan tabel perbandingan Part 1 vs Part 2. Laporan dan jurnal juga membutuhkan bukti apakah selisih antarmodel nyata, serta analisis kesalahan bersama dan biaya *deployment*.
+
+- Notebook baru `notebooks/08_comparison.ipynb` (Kaggle `08-comparison-app-feedback`, CPU, tanpa Internet). Tidak melatih model; membaca output notebook 05 v2, 06 v1, dan 07 v2.
+- Prediksi per ulasan uji untuk Linear SVM (dari `best_model_part1.joblib`), BiLSTM + FastText, dan IndoBERTweet; F1 hasil hitung ulang diperiksa sama dengan output notebook asal.
+- Uji muat ulang file model BiLSTM dan IndoBERTweet, ukuran model, jumlah parameter, dan waktu prediksi satu ulasan di CPU 2 thread untuk ketiga model dengan cara yang sama.
+- Tabel utama empat model (metrik uji, validasi, manual, *overfitting*, stabilitas, waktu latih, ukuran, kecepatan), tabel 12 model, F1/*precision*/*recall* per label, interval kepercayaan *bootstrap* berpasangan, uji McNemar dengan koreksi Holm, *confusion matrix* berdampingan, pertukaran Bug-Performa, tumpang tindih kesalahan, Cohen's kappa, contoh ulasan sulit, kinerja per panjang ulasan dan per aplikasi, kesimpulan otomatis. 9 grafik.
+- Dokumen baru `docs/15-comparison.md`; langkah Kaggle di `docs/08-kaggle-workflow.md`.
+- Uji lokal dengan output Kaggle resmi berjalan tanpa galat; angka resmi menunggu Save Version.
+
 ### Model IndoBERTweet di Hugging Face Hub (5 Des 2026)
 
 Mengapa: backend aplikasi di Hugging Face Spaces memuat model langsung dari Hub.
