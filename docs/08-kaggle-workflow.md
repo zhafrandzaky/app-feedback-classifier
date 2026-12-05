@@ -31,7 +31,7 @@ Notebook mencari file yang dibutuhkan di `/kaggle/input` dengan `glob`. Jika ada
 ## Prasyarat
 
 - Akun Kaggle terverifikasi nomor telepon (dibutuhkan untuk menyalakan Internet).
-- Accelerator: None untuk Part 1. GPU untuk notebook 06 (BiLSTM) dan Transformer di Part 2.
+- Accelerator: None untuk Part 1. GPU untuk notebook 06 (BiLSTM) dan notebook 07 (IndoBERT). Notebook 07 juga membutuhkan Internet aktif untuk mengunduh model dari Hugging Face Hub.
 
 ## Urutan
 
@@ -122,6 +122,17 @@ Jika notebook 00 perlu dijalankan ulang (misalnya kamus kata kunci diperbaiki) t
 4. Opsional: Run All sebagai smoke test (3.000 latih, 500 validasi, 750 uji, 2 epoch).
 5. Save Version (Save and Run All). Seluruh data, maksimal 20 epoch dengan early stopping, empat varian, ditambah tiga seed stabilitas.
 6. Output berisi folder `model/` (`model.pt`, `vocab.json`, `model_config.json`), `dl_results.csv`, `part1_vs_part2_dl.csv`, `training_history.csv`, `overfitting_check.csv`, `seed_stability.csv`, `classification_report_best.csv`, `confusion_matrix_best.csv`, `test_predictions.csv`, `second_label_summary.csv`, `dl_summary.json`, dan 9 grafik di `figures/`.
+
+## Langkah notebook 07
+
+1. Impor `notebooks/07_indobert.ipynb` ke notebook Kaggle baru `07-indobert-app-feedback` (File, Import Notebook).
+2. Add Input:
+   - Datasets: `app-feedback-ewallet-split` versi 2.
+   - Notebooks: `05-part1-results-app-feedback` (baseline Part 1) dan `06-bilstm-app-feedback` (pembanding BiLSTM).
+3. Accelerator: GPU T4 x2 (wajib untuk full run; notebook memakai satu GPU; P100 tidak disarankan karena PyTorch versi baru tidak lagi mendukungnya). Internet: On, karena bobot `indobenchmark/indobert-base-p1` dan `indolem/indobertweet-base-uncased` diunduh dari Hugging Face Hub.
+4. Opsional: Run All sebagai smoke test (800 latih, 200 validasi, 300 uji, 2 epoch, satu seed tambahan), beberapa menit termasuk unduhan model.
+5. Save Version (Save and Run All). Seluruh data, maksimal 5 epoch dengan early stopping, dua kandidat, ditambah dua seed stabilitas untuk kandidat terbaik.
+6. Output berisi folder `model/` (format Hugging Face: `model.safetensors`, `config.json`, file tokenizer, `model_config.json`), `transformer_results.csv`, `part1_vs_part2_all.csv`, `training_history.csv`, `overfitting_check.csv`, `seed_stability.csv`, `classification_report_best.csv`, `confusion_matrix_best.csv`, `f1_per_label_vs_baselines.csv`, `test_predictions.csv`, `second_label_summary.csv`, `cpu_inference_speed.csv`, `attention_examples.csv`, `transformer_summary.json`, dan 10 grafik di `figures/`.
 
 ## Menghubungkan notebook berikutnya
 

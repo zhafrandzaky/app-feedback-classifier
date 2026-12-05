@@ -21,6 +21,18 @@ Konvensi:
 
 ## Belum dirilis
 
+### Notebook 07: fine-tuning IndoBERT (5 Des 2026)
+
+Mengapa: ketentuan Part 2 mewajibkan *fine-tuning* model Transformer (IndoBERT atau sejenisnya) dengan kurva *loss* dan *accuracy*, *confusion matrix*, dan *classification report*, yang dibandingkan dengan Part 1. Aplikasi juga membutuhkan model dalam format yang dapat diunggah ke Hugging Face Hub.
+
+- Notebook baru `notebooks/07_indobert.ipynb` (Kaggle `07-indobert-app-feedback`, PyTorch + `transformers`): dua kandidat dengan pengaturan sama, IndoBERT base p1 (`indobenchmark/indobert-base-p1`, model utama) dan IndoBERTweet base (`indolem/indobertweet-base-uncased`, pembanding domain media sosial). Kandidat terbaik dipilih dengan F1 macro validasi.
+- Masukan kolom `text` yang dibersihkan ringan (`clean_light`: NFKC, URL, HTML, emoji, huruf kecil, huruf berulang, spasi), bukan `clean_text`, karena *stemming* dan penghapusan *stopword* membuang konteks yang dipakai Transformer.
+- `MAX_LEN` 128 dengan *dynamic padding*, AdamW 2e-5 dengan *warmup* linear 10 persen, *weight decay* 0,01, *mixed precision* fp16 di GPU, *class weight* balanced, *early stopping* *patience* 2 pada F1 macro validasi (maksimal 5 epoch).
+- Evaluasi: kurva per epoch, classification report, confusion matrix data uji dan test set manual, tabel perbandingan seluruh model Part 1 dan notebook 06, F1 per label tiga model terbaik, pemeriksaan *overfitting* dengan ambang notebook 05, stabilitas dua *seed* tambahan, analisis kesalahan, analisis label kedua (ambang 0,30), visualisasi *attention* `[CLS]`, ukuran model, dan kecepatan prediksi CPU.
+- Model terbaik disimpan di `model/` dalam format Hugging Face (`save_pretrained` model dan *tokenizer*, ditambah `model_config.json`) dengan uji muat ulang, untuk diunggah ke Hugging Face Hub dan dipakai *backend* Flask.
+- Dokumen baru `docs/14-transformer.md`; langkah Kaggle di `docs/08-kaggle-workflow.md` (GPU dan Internet wajib); keputusan model Transformer dicatat di `docs/09-part2-roadmap.md`.
+- Split tidak dihitung ulang; angka resmi menunggu Save Version di Kaggle.
+
 ### Angka resmi notebook 06 (5 Des 2026)
 
 Mengapa: Save Version v1 notebook 06 selesai di Kaggle (scriptVersionId 378415884, GPU T4). Angka resmi perlu dicatat di notebook dan dokumen.

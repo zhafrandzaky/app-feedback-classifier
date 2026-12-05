@@ -19,6 +19,7 @@ Dokumentasi teknis dan non-teknis untuk proyek App Feedback Classifier, Kelompok
 | 11 | [Panduan kontribusi](11-contributing.md) | Git, branch, commit, review |
 | 12 | [Deliverables dan presentasi](12-deliverables-and-presentation.md) | Isi folder pengumpulan, struktur laporan, presentasi |
 | 13 | [Deep learning](13-deep-learning.md) | BiLSTM dengan embedding FastText, varian pembanding, evaluasi, model untuk aplikasi |
+| 14 | [Transformer](14-transformer.md) | Fine-tuning IndoBERT dan IndoBERTweet, pembersihan ringan, evaluasi, model untuk aplikasi |
 
 ## Status singkat
 
@@ -32,6 +33,7 @@ Dokumentasi teknis dan non-teknis untuk proyek App Feedback Classifier, Kelompok
 | Laporan Part 1 | Selesai, dikumpulkan 2 Desember 2026 (angka Save Version lama) |
 | Notebook 05 hasil lengkap Part 1 | Selesai, Save Version v2: baseline Part 2 Linear SVM + TF-IDF kata, F1 macro validasi 0,9396, uji 0,9317, test set manual 0,9059 |
 | Notebook 06 BiLSTM + FastText | Selesai, Save Version v1: BiLSTM + FastText, F1 macro validasi 0,9332, uji 0,9225, test set manual 0,9125 |
+| Notebook 07 IndoBERT | Ditulis, menunggu Save Version di Kaggle (GPU, Internet aktif) |
 
 Tenggat Part 1: 2 Desember 2026.
 

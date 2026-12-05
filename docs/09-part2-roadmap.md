@@ -52,7 +52,7 @@ Prinsip desain:
 | Keputusan | Pilihan | Tanggal | Alasan |
 |---|---|---|---|
 | Framework aplikasi | Belum | | |
-| Model Transformer | Belum | | |
+| Model Transformer | IndoBERT base p1 (`indobenchmark/indobert-base-p1`) sebagai model utama, IndoBERTweet sebagai pembanding; yang dipakai aplikasi ditentukan dari F1 macro validasi notebook 07 | 2026-12-05 | Paling banyak dipakai untuk klasifikasi teks Indonesia, ukuran base cukup ringan untuk backend CPU. Rincian di [14-transformer.md](14-transformer.md) |
 | Hosting model | Belum | | |
 
 Struktur folder `app/` dibuat setelah framework diputuskan.
