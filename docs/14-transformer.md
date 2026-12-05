@@ -74,7 +74,7 @@ Folder `model/` di Output Save Version, format standar Hugging Face:
 | `tokenizer.json`, `tokenizer_config.json`, `vocab.txt`, `special_tokens_map.json` | *Tokenizer* |
 | `model_config.json` | Model dasar, `MAX_LEN`, aturan `clean_light`, ambang label kedua, skor, versi library |
 
-Cara memuat: `AutoTokenizer.from_pretrained(path)` dan `AutoModelForSequenceClassification.from_pretrained(path)`. Notebook bagian 17 menguji langkah ini dan memberi contoh fungsi `predict_texts`. Folder ini (IndoBERTweet, 443 MB) akan diunggah ke Hugging Face Hub (rencana, akun `ziona-zyy`) untuk *backend* Flask di Hugging Face Spaces.
+Cara memuat: `AutoTokenizer.from_pretrained(path)` dan `AutoModelForSequenceClassification.from_pretrained(path)`. Notebook bagian 17 menguji langkah ini dan memberi contoh fungsi `predict_texts`. Folder ini (IndoBERTweet, 443 MB) sudah diunggah ke Hugging Face Hub sebagai model publik [`ziona-zyy/indobertweet-app-feedback-ewallet`](https://huggingface.co/ziona-zyy/indobertweet-app-feedback-ewallet) (5 Des 2026), lengkap dengan *model card*, untuk *backend* Flask di Hugging Face Spaces. Uji muat ulang dari Hub tanpa token: 400 ulasan uji acak memberi prediksi yang sama 100 persen dengan output Kaggle (selisih probabilitas maksimal 0,004).
 
 ## Hasil
 

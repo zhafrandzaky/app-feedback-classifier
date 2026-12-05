@@ -21,6 +21,14 @@ Konvensi:
 
 ## Belum dirilis
 
+### Model IndoBERTweet di Hugging Face Hub (5 Des 2026)
+
+Mengapa: backend aplikasi di Hugging Face Spaces memuat model langsung dari Hub.
+
+- Folder `model/` output notebook 07 v2 (IndoBERTweet base) diunggah sebagai model publik [`ziona-zyy/indobertweet-app-feedback-ewallet`](https://huggingface.co/ziona-zyy/indobertweet-app-feedback-ewallet) dengan *model card* (label, data, hasil, pengaturan latihan, contoh kode dengan `clean_light`, batasan).
+- Uji muat ulang dari Hub tanpa token: 400 ulasan uji acak memberi prediksi sama 100 persen dengan output Kaggle.
+- `models/README.md`, `docs/14-transformer.md`, dan keputusan hosting model di `docs/09-part2-roadmap.md` diperbarui.
+
 ### Angka resmi notebook 07 (5 Des 2026)
 
 Mengapa: Save Version v2 notebook 07 selesai di Kaggle (scriptVersionId 378451720, GPU T4, 40 menit 35 detik). Angka resmi perlu dicatat di notebook dan dokumen.
