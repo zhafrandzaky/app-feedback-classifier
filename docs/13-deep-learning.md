@@ -2,7 +2,7 @@
 
 Notebook: [`notebooks/06_bilstm.ipynb`](../notebooks/06_bilstm.ipynb), Kaggle `06-bilstm-app-feedback`.
 
-Status: notebook selesai ditulis dan diuji lokal (smoke test dan full run di CPU). Angka resmi menunggu Save Version di Kaggle.
+Status: selesai. Angka resmi dari Save Version v1 "v1 bilstm" (Kaggle, 5 Des 2026, scriptVersionId 378415884, GPU T4, 5 menit 15 detik).
 
 ## Tujuan
 
@@ -71,4 +71,20 @@ Cara memuat: buat `ReviewRNN` dengan matriks nol berukuran `vocab_size x embed_d
 
 ## Hasil
 
-Diisi setelah Save Version di Kaggle, lengkap dengan nomor versinya.
+Sumber: Save Version v1 notebook `06-bilstm-app-feedback` (scriptVersionId 378415884), input split versi 2, output notebook 04 v3 dan notebook 05 v2.
+
+| Model | F1 latih | F1 validasi | F1 uji | Accuracy uji | F1 manual | Diagnosis |
+|---|---|---|---|---|---|---|
+| **BiLSTM + FastText (terbaik)** | 0,9783 | 0,9332 | 0,9225 | 0,9282 | 0,9125 | sedikit overfit (0,0451) |
+| BiGRU + FastText | 0,9593 | 0,9246 | 0,9250 | 0,9275 | 0,9082 | sedikit overfit (0,0347) |
+| BiLSTM + Word2Vec | 0,9550 | 0,9184 | 0,9181 | 0,9222 | 0,9080 | sedikit overfit (0,0366) |
+| BiLSTM + embedding acak | 0,9639 | 0,9148 | 0,9108 | 0,9246 | 0,8926 | sedikit overfit (0,0490) |
+| Baseline Part 1: Linear SVM + TF-IDF kata | 0,9962 | 0,9396 | 0,9317 | 0,9356 | 0,9059 | sedikit overfit (0,0567) |
+
+- Selisih BiLSTM + FastText terhadap Part 1 (F1 macro): validasi -0,0064, uji -0,0091, test set manual +0,0066.
+- F1 per label data uji: Permintaan Fitur 0,9286, Bug Aplikasi 0,9449, Desain Antarmuka 0,9278, Performa Aplikasi 0,8789, Keamanan Aplikasi 0,9324.
+- Stabilitas 4 seed (42 sampai 45): F1 uji 0,9192 +/- 0,0078. Rentang F1 validasi keempat varian (0,0184) lebih kecil dari dua kali simpangan baku antar-seed (0,0116), sehingga varian tidak dapat dikatakan berbeda nyata.
+- Kesalahan terbanyak: Bug Aplikasi diprediksi Performa Aplikasi (210, 6,0 persen) dan sebaliknya (76, 6,6 persen).
+- Label kedua dengan probabilitas minimal 0,30 muncul pada 189 dari 5.652 ulasan uji (3,34 persen); pada ulasan salah yang memiliki label kedua, label aslinya adalah label kedua pada 95,29 persen kasus. Akurasi top-2 0,9947.
+
+Penafsiran lengkap ada di bagian 19 notebook.

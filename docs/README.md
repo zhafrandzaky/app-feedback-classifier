@@ -31,7 +31,7 @@ Dokumentasi teknis dan non-teknis untuk proyek App Feedback Classifier, Kelompok
 | Notebook 04 word embedding | Selesai, Save Version v3: Word2Vec dan FastText, rata-rata vektor + LR F1 macro Word2Vec 0,8484, FastText 0,8435 |
 | Laporan Part 1 | Selesai, dikumpulkan 2 Desember 2026 (angka Save Version lama) |
 | Notebook 05 hasil lengkap Part 1 | Selesai, Save Version v2: baseline Part 2 Linear SVM + TF-IDF kata, F1 macro validasi 0,9396, uji 0,9317, test set manual 0,9059 |
-| Notebook 06 BiLSTM + FastText | Selesai ditulis dan diuji lokal, menunggu Save Version di Kaggle (GPU) |
+| Notebook 06 BiLSTM + FastText | Selesai, Save Version v1: BiLSTM + FastText, F1 macro validasi 0,9332, uji 0,9225, test set manual 0,9125 |
 
 Tenggat Part 1: 2 Desember 2026.
 

@@ -21,6 +21,14 @@ Konvensi:
 
 ## Belum dirilis
 
+### Angka resmi notebook 06 (5 Des 2026)
+
+Mengapa: Save Version v1 notebook 06 selesai di Kaggle (scriptVersionId 378415884, GPU T4). Angka resmi perlu dicatat di notebook dan dokumen.
+
+- Notebook 06 bagian 19 (penafsiran) ditulis dengan angka v1: BiLSTM + FastText terbaik menurut F1 validasi (0,9332), uji 0,9225, test set manual 0,9125; selisih dengan Linear SVM Part 1 uji -0,0091, manual +0,0066; keempat varian sedikit overfit dan tidak berbeda nyata dibanding variasi seed; label kedua muncul pada 3,34 persen ulasan uji.
+- `docs/13-deep-learning.md` bagian Hasil, status di `docs/README.md`, `notebooks/README.md`, dan `models/README.md`.
+- Hanya markdown yang berubah; kode notebook sama dengan v1.
+
 ### Notebook 06: BiLSTM dengan embedding FastText (5 Des 2026)
 
 Mengapa: ketentuan Part 2 mewajibkan model LSTM, BiLSTM, atau GRU dengan embedding Word2Vec atau FastText, lengkap dengan kurva loss dan accuracy, confusion matrix, dan classification report, yang dibandingkan dengan baseline Part 1.
