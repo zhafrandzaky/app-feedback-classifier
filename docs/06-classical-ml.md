@@ -2,13 +2,13 @@
 
 Notebook: `notebooks/03_classical_ml.ipynb`, nama Kaggle `03-ml-classification-app-feedback`.
 
-Status: selesai. Angka resmi dari Save Version v1 (`scriptVersionId` 376636986, scikit-learn 1.6.1, 1 Des 2026), output diunduh dan diverifikasi.
+Status: selesai. Angka resmi dari Save Version v3 "v3 train val test" (5 Des 2026, scikit-learn 1.6.1), output diunduh dan diverifikasi.
 
 ## Input
 
-Dataset Kaggle `app-feedback-ewallet-split` (Output notebook 02 versi "v5 group split"):
+Dataset Kaggle `app-feedback-ewallet-split` versi 2 (Output notebook 02 versi "v6 train val test"):
 
-- `dataset_split.csv`: kolom `split` dibaca apa adanya, **tidak dihitung ulang**, karena hasil `StratifiedGroupKFold` berbeda antarversi scikit-learn (lihat [CHANGELOG](../CHANGELOG.md)). Angka resmi: latih 24.853, uji 6.205.
+- `dataset_split.csv`: kolom `split` dibaca apa adanya, **tidak dihitung ulang**, karena hasil `StratifiedGroupKFold` berbeda antarversi scikit-learn (lihat [CHANGELOG](../CHANGELOG.md)). Angka resmi: latih 18.901, validasi 2.708, uji 5.652. Data validasi tidak dipakai di notebook ini.
 - `representation_config.json`: parameter ketiga vectorizer dan urutan `LABELS`. Notebook 03 membangun vectorizer dari file ini sehingga representasinya sama persis dengan notebook 02.
 
 Sebelum pelatihan, notebook memeriksa: urutan label sama, tidak ada label asing atau `clean_text` kosong, jumlah latih dan uji sama dengan konfigurasi, dan tidak ada `clean_text` uji yang juga ada di data latih.
@@ -43,7 +43,7 @@ Sesuai keputusan kelompok, data tidak di-downsample. Bobot kelas dihitung dengan
 
 ## Metrik
 
-- Metrik utama: **F1 macro**, karena baseline mayoritas sudah mendapat accuracy sekitar 64 persen.
+- Metrik utama: **F1 macro**, karena baseline mayoritas sudah mendapat accuracy sekitar 62 persen.
 - Accuracy, precision macro, recall macro, F1 weighted, F1 per label (`model_results.csv`).
 - `classification_report` model terbaik dan confusion matrix (jumlah dan dinormalisasi per baris), ditambah confusion matrix keempat model pada representasi terbaik masing-masing.
 - Validasi silang 5 lipatan model terbaik di dalam data latih (`StratifiedGroupKFold`, grup `clean_text`) untuk melihat kestabilan skor.
@@ -56,7 +56,7 @@ Sesuai keputusan kelompok, data tidak di-downsample. Bobot kelas dihitung dengan
 4. Pengaruh `class_weight`.
 5. Fitur dengan koefisien terbesar per label dari Logistic Regression + TF-IDF kata.
 6. Pasangan label yang paling sering tertukar dan contoh salah klasifikasi, dengan kolom `fitur_pemicu` (fitur yang paling mendorong prediksi salah).
-7. Ringkasan angka otomatis dan penafsiran, termasuk keterbatasan: label berasal dari aturan kata kunci, sehingga model sebagian mempelajari ulang aturan tersebut, dan sekitar 7 persen label masih keliru menurut audit manual notebook 00.
+7. Ringkasan angka otomatis dan penafsiran, termasuk keterbatasan: label berasal dari aturan kata kunci yang dikoreksi manual dalam tiga putaran, sehingga model sebagian mempelajari ulang aturan tersebut, dan sekitar 6,9 persen label masih keliru menurut audit acak ketiga di notebook 02.
 
 ## Output
 
@@ -75,79 +75,89 @@ Sesuai keputusan kelompok, data tidak di-downsample. Bobot kelas dihitung dengan
 
 ## Waktu jalan
 
-Save Version v1 di Kaggle: sekitar 5 menit. Random Forest adalah langkah terlama (52 sampai 73 detik per representasi); Linear SVM paling cepat (1,4 sampai 7 detik).
+Random Forest adalah langkah terlama (54 sampai 63 detik per representasi pada Save Version v3); Linear SVM 1,1 sampai 5,9 detik, Naive Bayes di bawah 3 detik.
 
-## Hasil (Save Version v1)
+## Hasil (Save Version v3)
 
-Data latih 24.853, uji 6.205, 0 ulasan uji bocor ke latih. Tidak ada peringatan konvergensi.
+Sumber: Save Version v3 "v3 train val test" (5 Des 2026, scikit-learn 1.6.1), input `app-feedback-ewallet-split` versi 2 (label setelah tiga putaran koreksi manual). Output diunduh lewat API Kaggle dan identik byte dengan uji lokal, kecuali waktu latih dan versi scikit-learn di `ml_config.json`.
+
+Data latih 18.901, validasi 2.708 (tidak dipakai di notebook ini), uji 5.652; 0 `clean_text` bocor antarbagian. Tidak ada peringatan konvergensi.
 
 ### F1 macro seluruh kombinasi
 
 | Model | BoW | TF-IDF kata | TF-IDF char n-gram |
 |---|---:|---:|---:|
-| Linear SVM | 0,9604 | **0,9647** | 0,9389 |
-| Logistic Regression | 0,9529 | 0,9465 | 0,9159 |
-| Random Forest | 0,9043 | 0,9042 | 0,9083 |
-| Multinomial Naive Bayes | 0,8714 | 0,8554 | 0,8267 |
+| Linear SVM | 0,9182 | **0,9317** | 0,9131 |
+| Logistic Regression | 0,9223 | 0,9175 | 0,8998 |
+| Random Forest | 0,8841 | 0,8743 | 0,8748 |
+| Multinomial Naive Bayes | 0,8759 | 0,8719 | 0,8262 |
 
-Baseline mayoritas: accuracy 0,6522, F1 macro 0,1579.
+Baseline mayoritas: accuracy 0,6198, F1 macro 0,1531. Rata-rata F1 macro keempat model: BoW 0,9001, TF-IDF kata 0,8988, TF-IDF char 0,8785.
 
 ### Representasi terbaik setiap model
 
 | Model | Representasi | Accuracy | Precision macro | Recall macro | F1 macro | F1 weighted | Waktu latih |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Linear SVM | TF-IDF kata | 0,9805 | 0,9670 | 0,9626 | 0,9647 | 0,9805 | 1,4 dtk |
-| Logistic Regression | BoW | 0,9745 | 0,9454 | 0,9606 | 0,9529 | 0,9746 | 6,8 dtk |
-| Random Forest | TF-IDF char | 0,9494 | 0,9298 | 0,8886 | 0,9083 | 0,9487 | 52,3 dtk |
-| Multinomial Naive Bayes | BoW | 0,9207 | 0,8403 | 0,9095 | 0,8714 | 0,9221 | 1,0 dtk |
+| Linear SVM | TF-IDF kata | 0,9356 | 0,9346 | 0,9288 | 0,9317 | 0,9354 | 1,1 dtk |
+| Logistic Regression | BoW | 0,9289 | 0,9176 | 0,9274 | 0,9223 | 0,9291 | 6,6 dtk |
+| Random Forest | BoW | 0,9027 | 0,9450 | 0,8362 | 0,8841 | 0,9002 | 62,6 dtk |
+| Multinomial Naive Bayes | BoW | 0,8707 | 0,8506 | 0,9107 | 0,8759 | 0,8744 | 0,8 dtk |
 
 ### Model terbaik per label (Linear SVM + TF-IDF kata)
 
 | Label | Precision | Recall | F1 | Support |
 |---|---:|---:|---:|---:|
-| Permintaan Fitur | 0,9813 | 0,9517 | 0,9663 | 331 |
-| Bug Aplikasi | 0,9862 | 0,9901 | 0,9882 | 4.047 |
-| Desain Antarmuka | 0,9281 | 0,9416 | 0,9348 | 137 |
-| Performa Aplikasi | 0,9748 | 0,9711 | 0,9729 | 1.037 |
-| Keamanan Aplikasi | 0,9646 | 0,9587 | 0,9616 | 653 |
-| Macro | 0,9670 | 0,9626 | 0,9647 | 6.205 |
+| Permintaan Fitur | 0,9541 | 0,9541 | 0,9541 | 283 |
+| Bug Aplikasi | 0,9484 | 0,9543 | 0,9513 | 3.503 |
+| Desain Antarmuka | 0,9444 | 0,9189 | 0,9315 | 148 |
+| Performa Aplikasi | 0,8888 | 0,8710 | 0,8798 | 1.147 |
+| Keamanan Aplikasi | 0,9375 | 0,9457 | 0,9416 | 571 |
+| Macro | 0,9346 | 0,9288 | 0,9317 | 5.652 |
 
-Validasi silang 5 fold di data latih: F1 macro 0,9578 +/- 0,0055 (rentang 0,9513 sampai 0,9661), accuracy 0,9769 +/- 0,0036.
+Total salah klasifikasi: 364 dari 5.652 ulasan uji (6,44 persen). Validasi silang 5 fold di data latih: F1 macro 0,9398 +/- 0,0068 (rentang 0,9331 sampai 0,9477), accuracy 0,9423 +/- 0,0035.
 
 ### Confusion matrix model terbaik
 
 | Asli \ Prediksi | Permintaan Fitur | Bug Aplikasi | Desain Antarmuka | Performa Aplikasi | Keamanan Aplikasi |
 |---|---:|---:|---:|---:|---:|
-| Permintaan Fitur | 315 | 5 | 6 | 0 | 5 |
-| Bug Aplikasi | 0 | 4.007 | 2 | 25 | 13 |
-| Desain Antarmuka | 1 | 5 | 129 | 0 | 2 |
-| Performa Aplikasi | 1 | 25 | 1 | 1.007 | 3 |
-| Keamanan Aplikasi | 4 | 21 | 1 | 1 | 626 |
+| Permintaan Fitur | 270 | 6 | 2 | 0 | 5 |
+| Bug Aplikasi | 5 | 3.343 | 4 | 124 | 27 |
+| Desain Antarmuka | 4 | 7 | 136 | 0 | 1 |
+| Performa Aplikasi | 1 | 142 | 2 | 999 | 3 |
+| Keamanan Aplikasi | 3 | 27 | 0 | 1 | 540 |
 
-Pasangan paling sering tertukar: Bug dan Performa (25 ke setiap arah), lalu Keamanan diprediksi Bug (21, atau 3,2 persen dari Keamanan).
+Pasangan paling sering tertukar: Performa diprediksi Bug (142, atau 12,38 persen dari Performa) dan Bug diprediksi Performa (124); kedua arah mencakup 266 dari 364 kesalahan. Berikutnya Keamanan dan Bug (27 ke setiap arah).
 
 ### Pengaruh `class_weight`
 
 | Model | Bobot | F1 macro | Recall Permintaan Fitur | Recall Bug | Recall Desain | Recall Performa | Recall Keamanan |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Linear SVM, TF-IDF kata | tanpa | 0,9614 | 0,9396 | 0,9936 | 0,9197 | 0,9614 | 0,9464 |
-| Linear SVM, TF-IDF kata | balanced | 0,9647 | 0,9517 | 0,9901 | 0,9416 | 0,9711 | 0,9587 |
-| Logistic Regression, BoW | tanpa | 0,9518 | 0,9335 | 0,9899 | 0,9051 | 0,9672 | 0,9357 |
-| Logistic Regression, BoW | balanced | 0,9529 | 0,9517 | 0,9812 | 0,9416 | 0,9701 | 0,9587 |
+| Linear SVM, TF-IDF kata | tanpa | 0,9281 | 0,9364 | 0,9637 | 0,8986 | 0,8457 | 0,9299 |
+| Linear SVM, TF-IDF kata | balanced | 0,9317 | 0,9541 | 0,9543 | 0,9189 | 0,8710 | 0,9457 |
+| Logistic Regression, BoW | tanpa | 0,9216 | 0,9470 | 0,9586 | 0,8784 | 0,8466 | 0,9299 |
+| Logistic Regression, BoW | balanced | 0,9223 | 0,9541 | 0,9395 | 0,9122 | 0,8823 | 0,9492 |
 
 ### Fitur pemicu per label (Logistic Regression + TF-IDF kata, lima teratas)
 
 | Label | Fitur |
 |---|---|
-| Permintaan Fitur | `fitur`, `tambah`, `adakan`, `tidak fitur`, `tambah fitur` |
-| Bug Aplikasi | `error`, `bug`, `gagal`, `tidak masuk`, `masuk` |
-| Desain Antarmuka | `tampil`, `ui`, `iklan`, `tombol`, `interface` |
-| Performa Aplikasi | `lemot`, `lambat`, `lag`, `loading`, `ganggu` |
-| Keamanan Aplikasi | `aman`, `saldo hilang`, `bobol`, `curiga`, `hack` |
+| Permintaan Fitur | `fitur`, `tambah`, `adakan`, `pilih`, `tidak fitur` |
+| Bug Aplikasi | `error`, `tidak masuk`, `masuk`, `bug`, `gagal` |
+| Desain Antarmuka | `tampil`, `iklan`, `ui`, `interface`, `desain` |
+| Performa Aplikasi | `lemot`, `jaringan`, `lag`, `server`, `loading` |
+| Keamanan Aplikasi | `aman`, `bobol`, `hilang`, `hack`, `curiga` |
 
 ### Temuan utama untuk laporan
 
-1. Linear SVM terbaik pada ketiga representasi dan paling cepat. Logistic Regression di bawahnya. Random Forest memiliki precision tinggi tetapi recall paling rendah karena banyak ulasan label lain masuk ke Bug Aplikasi. Naive Bayes paling rendah; dengan bobot seimbang ia terlalu sering menebak label kecil (precision Desain 0,69 pada BoW).
-2. BoW sedikit lebih baik daripada TF-IDF kata untuk Logistic Regression, dan char n-gram paling rendah untuk model linear. Ulasan pendek dan satu kata kunci sudah menentukan label, sehingga pembobotan IDF dan potongan huruf tidak banyak menambah informasi.
-3. `class_weight='balanced'` menaikkan recall keempat label minoritas, terbesar pada Desain Antarmuka.
-4. Keterbatasan: fitur pemicu hampir sama dengan kata kunci pelabelan notebook 00, dan model hanya salah sekitar 2 persen padahal sekitar 7 persen label diperkirakan keliru. Skor di atas mencerminkan seberapa mudah aturan pelabelan ditiru, bukan akurasi terhadap label manusia. Dari sepuluh contoh salah klasifikasi (bagian 14.2 notebook), dua lebih tepat diprediksi model daripada labelnya.
+1. Linear SVM + TF-IDF kata terbaik (F1 macro 0,9317). Logistic Regression di bawahnya dan sedikit lebih baik pada BoW. Random Forest memiliki precision tinggi tetapi recall paling rendah karena banyak ulasan label lain masuk ke Bug Aplikasi (recall Performa 0,74 sampai 0,77). Naive Bayes paling rendah; dengan bobot seimbang ia terlalu sering menebak label yang lebih kecil (precision Performa 0,69 pada BoW).
+2. BoW dan TF-IDF kata hampir sama, char n-gram paling rendah. Ulasan pendek dan satu kata kunci sudah menentukan label, sehingga pembobotan IDF dan potongan huruf tidak banyak menambah informasi.
+3. `class_weight='balanced'` menaikkan recall keempat label minoritas, terbesar pada Performa Aplikasi dan Desain Antarmuka.
+4. Label tersulit adalah Performa Aplikasi (F1 0,8798), bukan label terkecil. Batas Bug dan Performa tipis, dan hampir separuh sisa salah label menurut audit acak ketiga ada di batas ini.
+5. Dibandingkan Save Version v1 (label aturan, F1 macro 0,9647), skor turun setelah 6.007 koreksi manual. Label manual tidak lagi selalu mengikuti kata kunci, sehingga tugasnya lebih sulit tetapi lebih mendekati makna ulasan. Model salah pada 6,44 persen ulasan uji, mendekati perkiraan sisa salah label (6,9 persen). Dari sepuluh contoh salah klasifikasi (bagian 14.2 notebook), dua lebih tepat diprediksi model daripada labelnya.
+
+### Riwayat versi
+
+| Versi | Input | F1 macro terbaik | Catatan |
+|---|---|---:|---|
+| v1 (`scriptVersionId` 376636986), v2 (376851734) | split "v5 group split", latih 24.853 / uji 6.205, label aturan | 0,9647 | Part 1 sebelum koreksi label manual |
+| v3 "v3 train val test" | split versi 2, latih 18.901 / validasi 2.708 / uji 5.652 | 0,9317 | Versi resmi saat ini |

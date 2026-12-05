@@ -1,6 +1,6 @@
 # 07. Word Embedding
 
-Notebook: `notebooks/04_word_embedding.ipynb` (nama Kaggle `04-word-embedding-app-feedback`). Input: dataset `app-feedback-ewallet-split` (`dataset_split.csv`, output notebook 02). Internet: tidak diperlukan. Accelerator: None.
+Notebook: `notebooks/04_word_embedding.ipynb` (nama Kaggle `04-word-embedding-app-feedback`). Input: dataset `app-feedback-ewallet-split` versi 2 (`dataset_split.csv`, output notebook 02). Internet: tidak diperlukan. Accelerator: None.
 
 ## Tujuan
 
@@ -62,38 +62,44 @@ Kata target per label (dua kandidat pertama yang ada di kosakata):
 | Smoke test (Run All di editor) | 3.000 ulasan latih, 750 ulasan uji (berstrata) | 3 |
 | Full run (Save Version) | Seluruh data latih dan uji | 20 |
 
-Uji lokal dengan data tiruan berukuran sama (31.058 baris, gensim 4.4.0, scikit-learn 1.6.1): smoke test sekitar 15 detik, full run sekitar 25 detik. Save Version v1 dan v2 di Kaggle selesai sekitar 2 sampai 3 menit.
+Uji lokal dengan data tiruan berukuran sama (31.058 baris, gensim 4.4.0, scikit-learn 1.6.1): smoke test sekitar 15 detik, full run sekitar 25 detik. Save Version di Kaggle selesai sekitar 2 sampai 3 menit.
 
 ## Hasil resmi
 
-Sumber: Save Version v2 (`scriptVersionId` 376883851, gensim 4.4.0, scikit-learn 1.6.1), versi final notebook 04. Vektor kata v2 identik dengan v1 (`scriptVersionId` 376863804) karena pelatihan deterministik; file `.kv` berbeda byte hanya karena catatan waktu (`lifecycle_events`) yang disimpan gensim.
+Sumber: Save Version v3 "v3 train val test" (5 Des 2026, gensim 4.4.0, scikit-learn 1.6.1), input `app-feedback-ewallet-split` versi 2 (label setelah tiga putaran koreksi manual, split latih, validasi, dan uji). Daftar kata, kata mirip, kata di luar kosakata, dan silhouette sama dengan uji lokal; nilai cosine bergeser sekitar 0,0001 dan F1 macro sekitar 0,001 karena perhitungan bilangan pecahan sedikit berbeda antarmesin.
 
 | Ukuran | Word2Vec | FastText |
 |---|---|---|
-| Kosakata | 4.670 | 4.670 (+ 200.000 vektor n-gram) |
-| Waktu latih (v2; v1: 40,9 dan 78,0 detik) | 32,5 detik | 62,1 detik |
-| Rata-rata cosine pasangan berkaitan dikurangi tidak berkaitan | 0,3771 | 0,3553 |
-| Typo buatan yang punya vektor | 0 dari 10 | 10 dari 10 (kata asli tetangga pertama pada 9) |
-| LR pada rata-rata vektor: accuracy | 0,8635 | 0,8703 |
-| LR pada rata-rata vektor: F1 macro | 0,8223 | 0,8272 |
-| Rata-rata kata mirip yang sama di kedua model (dari 5) | 3,9 | 3,9 |
-| Silhouette 15 kata khas per label (cosine, 100 dimensi) | 0,1619 | 0,1600 |
-| Variasi dijelaskan PCA 2 komponen | 19,0 persen | 19,2 persen |
+| Kosakata | 3.778 | 3.778 (+ 200.000 vektor n-gram) |
+| Waktu latih | 21,6 detik | 41,9 detik |
+| Rata-rata cosine pasangan berkaitan dikurangi tidak berkaitan | 0,4027 | 0,3550 |
+| Typo buatan yang punya vektor | 0 dari 10 | 10 dari 10 (kata asli tetangga pertama pada 10) |
+| LR pada rata-rata vektor: accuracy | 0,8669 | 0,8662 |
+| LR pada rata-rata vektor: F1 macro | 0,8484 | 0,8435 |
+| Rata-rata kata mirip yang sama di kedua model (dari 5) | 3,6 | 3,6 |
+| Silhouette 15 kata khas per label (cosine, 100 dimensi) | 0,2032 | 0,2011 |
+| Variasi dijelaskan PCA 2 komponen | 19,5 persen | 19,8 persen |
 
-Korpus: 24.853 ulasan latih, 442.279 token. Token uji di luar kosakata Word2Vec: 1,84 persen, tersebar di 22,06 persen ulasan uji. Pembanding: TF-IDF kata + Linear SVM di notebook 03 mencapai F1 macro 0,9647.
+Korpus: 18.901 ulasan latih, 321.526 token. Token uji di luar kosakata Word2Vec: 2,06 persen, tersebar di 23,92 persen ulasan uji. Pembanding: TF-IDF kata + Linear SVM di notebook 03 (Save Version v3) mencapai F1 macro 0,9317.
 
-Kata mirip dicari di 1.607 dari 4.670 kata (frekuensi minimal 10). Contoh tabel bagian 8 v2:
+Kata mirip dicari di 1.300 dari 3.778 kata (frekuensi minimal 10). Contoh tabel bagian 8:
 
 | Kata | Word2Vec | FastText |
 |---|---|---|
-| `fitur` | opsi, tambah, usul, menu, saran | opsi, tambah, usul, saran, menu |
-| `lemot` | lag, lola, loading, lambat, lama | lag, lambat, loading, lama, berat |
-| `lambat` | lemot, lamban, telat, delay, lama | lamban, lemot, hambat, lama, telat |
-| `otp` | sms, kode, whatsapp, verifikasi, scurity | sms, kode, whatsapp, verifikasi, scurity |
+| `fitur` | opsi, bluetooth, adakan, tambah, print | opsi, bluetooth, resi, adakan, tambah |
+| `lemot` | lag, loading, lambat, kencang, lama | lag, loading, kencang, berat, lambat |
+| `lambat` | lemot, lama, delay, aga, hambat | hambat, lemot, lama, obat, delay |
+| `otp` | kode, sms, verifikasi, whatsapp, code | kode, verifikasi, sms, code, whatsapp |
 
-Pada t-SNE v2, kata khas kelima label membentuk lima kelompok yang jelas di kedua model; kelompok Bug dan Performa berdekatan, dan `iklan` berada dekat kata keluhan seperti `ganggu`.
+Pada t-SNE, kata khas kelima label membentuk lima kelompok yang jelas di kedua model. Kelompok Bug berisi kosakata transaksi (`topup`, `transfer`, `saldo`, `masuk`, `potong`), sedangkan `error`, `bug`, dan `gagal` berada di dekat kelompok Performa, sesuai dengan pasangan label yang paling sering tertukar di notebook 03. `iklan` berada dekat kata keluhan seperti `ganggu`, bukan di kelompok Desain.
 
-Hasil v1 untuk tabel kata mirip dan visualisasi tidak dipakai di laporan: pemilihan kata yang digambar meloloskan kata umum (silhouette 0,048 dan 0,044, PCA 15 persen), dan tabel kata mirip memuat banyak kata langka (kedua model hanya berbagi 1,9 dari 5 kata).
+### Riwayat versi
+
+| Versi | Input | F1 macro W2V / FT | Catatan |
+|---|---|---|---|
+| v1 (`scriptVersionId` 376863804) | split "v5 group split", latih 24.853, label aturan | 0,8223 / 0,8272 | Pemilihan kata plot (lift) meloloskan kata umum, silhouette 0,048 |
+| v2 (`scriptVersionId` 376883851) | sama dengan v1 | 0,8223 / 0,8272 | Kata plot chi-square dan batas frekuensi kata mirip, silhouette 0,162 |
+| v3 "v3 train val test" | split versi 2, latih 18.901, label koreksi manual | 0,8484 / 0,8435 | Versi resmi saat ini |
 
 ## Output
 

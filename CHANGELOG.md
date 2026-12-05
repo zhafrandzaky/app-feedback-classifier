@@ -21,6 +21,16 @@ Konvensi:
 
 ## Belum dirilis
 
+### Analisis notebook 03 dan 04 dengan angka Save Version v3 (5 Des 2026)
+
+Mengapa: setelah koreksi label tiga putaran dan split latih, validasi, dan uji, notebook 00 sampai 04 dijalankan ulang di Kaggle (lihat [Angka resmi Kaggle](#angka-resmi-kaggle)). Teks analisis notebook 03 (bagian 14) dan 04 (bagian 13.1) masih memakai angka Save Version lama.
+
+- Notebook 03 bagian 14 ditulis ulang dengan angka v3: Linear SVM + TF-IDF kata F1 macro 0,9317; label tersulit kini Performa Aplikasi (F1 0,8798), dan pasangan Bug dengan Performa mencakup 266 dari 364 kesalahan. Tabel penafsiran sepuluh contoh salah klasifikasi diganti sesuai contoh baru (lima kesalahan model, tiga ambigu, dua lebih tepat diprediksi model). Keterbatasan diperbarui: label dikoreksi manual, perkiraan sisa salah label 6,9 persen.
+- Notebook 04 bagian 13.1 ditulis ulang dengan angka v3: Word2Vec F1 macro 0,8484, FastText 0,8435; FastText menemukan kata asli pada 10 dari 10 typo buatan; pada t-SNE kata `error`, `bug`, dan `gagal` berada dekat kelompok Performa, sedangkan kelompok Bug berisi kosakata transaksi.
+- Hanya sel markdown yang berubah; kode tidak berubah, sehingga Save Version v3 tetap berlaku.
+
+Dokumen: [docs/06-classical-ml.md](docs/06-classical-ml.md), [docs/07-word-embedding.md](docs/07-word-embedding.md), [docs/README.md](docs/README.md).
+
 ### Koreksi label berbantuan model, test set manual, dan split validasi (4 Des 2026)
 
 Pull request: [#20](https://github.com/zhafrandzaky/app-feedback-classifier/pull/20). Mengapa: sisa salah label sekitar 7 persen dari audit 30 Nov 2026 belum diperbaiki, dan Part 2 membutuhkan data validasi untuk *early stopping* serta pemeriksaan *overfitting*, ditambah penilaian yang tidak bergantung pada label aturan.
@@ -128,6 +138,11 @@ Angka yang sudah diverifikasi dengan mengunduh output Save Version.
 
 | Tanggal | Notebook dan versi | Hasil | Dataset Kaggle |
 |---|---|---|---|
+| 2026-12-05 | 04, v3 "v3 train val test" (gensim 4.4.0) | Korpus 18.901 ulasan latih, 321.526 token, kosakata 3.778. Rata-rata vektor + Logistic Regression F1 macro: Word2Vec 0,8484, FastText 0,8435. Typo buatan: kata asli tetangga pertama FastText pada 10 dari 10. Silhouette 0,2032 dan 0,2011. Token uji di luar kosakata 2,06 persen (23,92 persen ulasan uji) | Output notebook |
+| 2026-12-05 | 03, v3 "v3 train val test" (scikit-learn 1.6.1) | Terbaik Linear SVM + TF-IDF kata: F1 macro 0,9317, accuracy 0,9356, 364 salah dari 5.652. CV 5 fold F1 macro 0,9398 +/- 0,0068. Representasi terbaik tiap model: Logistic Regression BoW 0,9223, Random Forest BoW 0,8841, Naive Bayes BoW 0,8759. Baseline mayoritas accuracy 0,6198, F1 macro 0,1531. Label tersulit Performa Aplikasi (F1 0,8798) | Output notebook |
+| 2026-12-05 | 02, v6 "v6 train val test" | Latih 18.901, validasi 2.708, uji 5.652 (0 `clean_text` bocor antarbagian), fitur kata 30.268, fitur char 13.691, test set manual 260 ulasan | `app-feedback-ewallet-split` versi 2 |
+| 2026-12-05 | 01, v8 "v8 label fix" | 27.261 baris: Bug 17.220, Performa 5.634, Keamanan 2.609, Permintaan Fitur 1.200, Desain 598 | `app-feedback-ewallet-clean` versi 6 |
+| 2026-12-05 | 00, v6 "v6 label fix" (6.007 koreksi manual) | 27.285 berlabel: Bug 17.236, Performa 5.637, Keamanan 2.614, Permintaan Fitur 1.200, Desain 598 | `app-feedback-ewallet-reviews` versi 4 |
 | 2026-12-01 | 00, v5 "v5 audit" (aturan revisi 4) | 31.082 berlabel: Bug 20.065, Performa 5.407, Keamanan 3.252, Permintaan Fitur 1.621, Desain 737 | `app-feedback-ewallet-reviews` versi baru |
 | 2026-12-01 | 01, v7 "v7 audit" | 31.058 baris: Bug 20.049, Performa 5.404, Keamanan 3.247, Permintaan Fitur 1.621, Desain 737. SLANG 510, typo 2.872 pasangan (2.746 otomatis, 126 manual), 7.417 kata diganti, kosakata 48.579 menjadi 11.159 | `app-feedback-ewallet-clean` versi baru |
 | 2026-12-01 | 02, v5 "v5 group split" | Latih 24.853, uji 6.205 (`StratifiedGroupKFold`, 0 ulasan uji kembar dengan latih), fitur kata 39.967, fitur char 16.375 | `app-feedback-ewallet-split` (dibuat dari output ini) |
@@ -139,7 +154,7 @@ Angka yang sudah diverifikasi dengan mengunduh output Save Version.
 | 2026-11-30 | 02, v4 | Latih 24.147, uji 6.037 (split acak, 122 ulasan uji kembar dengan latih), fitur kata 39.379, fitur char 16.296 | Belum dibuat (ditunda karena audit di atas) |
 | 2026-11-28 | 00, v3 (aturan revisi 2) | 29.935 berlabel | `app-feedback-ewallet-reviews` versi 1 |
 
-Output notebook 00 v5 dan 01 v7 identik byte dengan full run lokal. Output notebook 02 v5 berbeda dari full run lokal karena versi scikit-learn (lihat entri audit di atas); angka di tabel ini adalah angka Kaggle.
+Output notebook 00 v6, 01 v8, 02 v6, dan 03 v3 identik byte dengan full run lokal (03 kecuali waktu latih); notebook 04 v3 hanya berbeda pada nilai pecahan sekitar 0,0001 (cosine) dan 0,001 (F1 macro). Output notebook 00 v5 dan 01 v7 identik byte dengan full run lokal. Output notebook 02 v5 berbeda dari full run lokal karena versi scikit-learn (lihat entri audit di atas); angka di tabel ini adalah angka Kaggle.
 
 ## Ringkasan kronologis
 

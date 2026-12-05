@@ -23,12 +23,12 @@ Dokumentasi teknis dan non-teknis untuk proyek App Feedback Classifier, Kelompok
 
 | Komponen | Status |
 |---|---|
-| Notebook 00 scraping dan pelabelan | Selesai, Save Version 3 menjadi dataset `app-feedback-ewallet-reviews` |
-| Notebook 01 EDA dan preprocessing | Selesai ditulis, menunggu Save Version di Kaggle |
-| Notebook 02 representasi teks | Selesai ditulis, menunggu Save Version di Kaggle |
-| Notebook 03 model ML klasik | Selesai, Save Version v1: Linear SVM + TF-IDF kata, F1 macro 0,9647 |
-| Notebook 04 word embedding | Selesai, Save Version v2: Word2Vec dan FastText, rata-rata vektor + LR F1 macro FastText 0,8272, Word2Vec 0,8223 |
-| Laporan Part 1 | Belum dimulai |
+| Notebook 00 scraping dan pelabelan | Selesai, Save Version v6 (6.007 koreksi label manual): 27.285 berlabel, dataset `app-feedback-ewallet-reviews` versi 4 |
+| Notebook 01 EDA dan preprocessing | Selesai, Save Version v8: 27.261 baris, dataset `app-feedback-ewallet-clean` versi 6 |
+| Notebook 02 representasi teks | Selesai, Save Version v6: latih 18.901, validasi 2.708, uji 5.652, dataset `app-feedback-ewallet-split` versi 2 |
+| Notebook 03 model ML klasik | Selesai, Save Version v3: Linear SVM + TF-IDF kata, F1 macro 0,9317 |
+| Notebook 04 word embedding | Selesai, Save Version v3: Word2Vec dan FastText, rata-rata vektor + LR F1 macro Word2Vec 0,8484, FastText 0,8435 |
+| Laporan Part 1 | Selesai, dikumpulkan 2 Desember 2026 (angka Save Version lama) |
 | Part 2 | Menunggu konfirmasi asisten praktikum |
 
 Tenggat Part 1: 2 Desember 2026.
