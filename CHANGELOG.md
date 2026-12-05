@@ -21,6 +21,16 @@ Konvensi:
 
 ## Belum dirilis
 
+### Angka resmi notebook 05 dan perbaikan tabel alur data (5 Des 2026)
+
+Mengapa: Save Version v1 notebook 05 selesai (scriptVersionId 378370756). Angka resmi perlu dicatat di notebook dan dokumen, dan tabel alur data v1 salah menamai file scraping kedua sebagai "ulasan relevan" hasil filter, padahal itu scraping dengan urutan `Sort.MOST_RELEVANT`.
+
+- Notebook 05 bagian 16 (penafsiran) ditulis dengan angka v1: Linear SVM + TF-IDF kata terbaik menurut validasi (0,9396), uji (0,9317), dan CV (0,9398 +/- 0,0068); sedikit overfit (selisih 0,0567) dengan `C=1,0` di puncak kurva validasi; Random Forest overfit (selisih 0,12 sampai 0,13); embedding sehat.
+- Bagian 4.1: baris scraping diberi nama sesuai urutan (`Sort.NEWEST`, `Sort.MOST_RELEVANT`) dan ditambah baris gabungan unik `review_id` (uji lokal: 245.366).
+- `docs/06-classical-ml.md`: tabel latih, validasi, uji, CV, test set manual, dan diagnosis.
+- Id sel notebook 05 dibuat tetap agar diff berikutnya kecil.
+- Angka model tidak berubah; hanya tabel alur data yang membutuhkan Save Version v2.
+
 ### Notebook 05: hasil lengkap Part 1 dan pemeriksaan overfitting (5 Des 2026)
 
 Mengapa: hasil Part 1 tersebar di lima notebook, notebook 03 hanya mengukur data uji, dan Part 2 membutuhkan satu tabel pembanding resmi. Pengguna meminta satu notebook berisi seluruh hasil Part 1 beserta pemeriksaan overfitting.

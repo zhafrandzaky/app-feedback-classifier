@@ -52,7 +52,7 @@ app-feedback-classifier/
 | 02 | `02_text_representation.ipynb` | Bag of Words, TF-IDF kata, TF-IDF char n-gram, split latih dan uji | Selesai ditulis, menunggu Save Version di Kaggle |
 | 03 | `03_classical_ml.ipynb` | Naive Bayes, SVM, Logistic Regression, Random Forest pada BoW, TF-IDF kata, dan TF-IDF char n-gram | Selesai, Save Version v1 |
 | 04 | `04_word_embedding.ipynb` | Word2Vec, kemiripan kata, visualisasi PCA atau t-SNE | Direncanakan |
-| 05 | `05_part1_results.ipynb` | Hasil lengkap Part 1 dan pemeriksaan overfitting (latih vs validasi vs uji, validasi silang, learning curve, test set manual); baseline resmi Part 2 | Selesai ditulis, menunggu Save Version di Kaggle |
+| 05 | `05_part1_results.ipynb` | Hasil lengkap Part 1 dan pemeriksaan overfitting (latih vs validasi vs uji, validasi silang, learning curve, test set manual); baseline resmi Part 2 | Selesai, Save Version v1 |
 
 Penjelasan tiap tahap ada di [docs/](docs/README.md).
 
