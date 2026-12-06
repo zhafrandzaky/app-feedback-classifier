@@ -1,5 +1,10 @@
-import { FileSpreadsheet, MessageSquareText } from "lucide-react";
-import { LabelChip } from "@/components/label-chip";
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, BarChart3 } from "lucide-react";
+import { CategoryCountChart } from "@/components/charts/category-count-chart";
+import { useRecap } from "@/components/recap-provider";
+import { SingleClassifier } from "@/components/single-classifier";
 import {
   Card,
   CardContent,
@@ -7,9 +12,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { LABELS } from "@/lib/labels";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatInteger } from "@/lib/format";
 
 export default function KlasifikasiPage() {
+  const { items } = useRecap();
+
   return (
     <div className="space-y-6">
       <div className="space-y-1">
@@ -21,52 +29,63 @@ export default function KlasifikasiPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base font-semibold text-text-primary">
-              <MessageSquareText className="size-4 text-brand-accent" aria-hidden="true" />
-              <span>Klasifikasi satu ulasan</span>
-            </CardTitle>
-            <CardDescription className="text-sm text-text-secondary">
-              Tempel ulasan untuk melihat kategori, probabilitas lima label, dan label kedua bila memenuhi ambang 0,30.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="rounded-[var(--radius-chip)] border border-dashed border-border bg-surface-subtle/60 p-4 text-sm text-text-muted">
-              Formulir input ulasan dan panel hasil prediksi akan diaktifkan pada Fase 5.
-            </div>
-          </CardContent>
-        </Card>
+      <Tabs defaultValue="single" className="space-y-4">
+        <TabsList className="rounded-[var(--radius-chip)] bg-surface-subtle p-1">
+          <TabsTrigger
+            value="single"
+            className="rounded-[var(--radius-chip)] px-4"
+          >
+            Satu ulasan
+          </TabsTrigger>
+          <TabsTrigger
+            value="batch"
+            className="rounded-[var(--radius-chip)] px-4"
+          >
+            Banyak ulasan
+          </TabsTrigger>
+        </TabsList>
 
-        <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base font-semibold text-text-primary">
-              <FileSpreadsheet className="size-4 text-brand-accent" aria-hidden="true" />
-              <span>Unggah berkas CSV</span>
-            </CardTitle>
-            <CardDescription className="text-sm text-text-secondary">
-              Proses banyak ulasan sekaligus dari berkas CSV berkolom text, lalu lihat distribusi dan unduh hasilnya.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="rounded-[var(--radius-chip)] border border-dashed border-border bg-surface-subtle/60 p-4 text-sm text-text-muted">
-              Pemilih berkas CSV dan pemrosesan batch akan diaktifkan pada Fase 5.
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+        <TabsContent value="single">
+          <SingleClassifier />
+        </TabsContent>
+
+        <TabsContent value="batch">
+          <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
+            <CardHeader>
+              <CardTitle className="text-base font-semibold text-text-primary">
+                Klasifikasi banyak ulasan
+              </CardTitle>
+              <CardDescription className="text-sm text-text-secondary">
+                Fitur input per baris dan unggah CSV disiapkan pada langkah berikutnya.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold text-text-primary">
-            Lima kategori resmi
-          </CardTitle>
+        <CardHeader className="flex flex-col gap-2 pb-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-0.5">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold text-text-primary">
+              <BarChart3 className="size-4 text-brand-accent" aria-hidden="true" />
+              <span>Jumlah ulasan per kategori (sesi ini)</span>
+            </CardTitle>
+            <CardDescription className="text-xs text-text-secondary">
+              {items.length > 0
+                ? `${formatInteger(items.length)} ulasan tersimpan di rekap lokal browser.`
+                : "Belum ada ulasan tersimpan. Hasil prediksi akan langsung memperbarui grafik ini."}
+            </CardDescription>
+          </div>
+          <Link
+            href="/rekap"
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand-accent hover:underline"
+          >
+            <span>Buka halaman rekap</span>
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          {LABELS.map((label) => (
-            <LabelChip key={label} label={label} size="sm" />
-          ))}
+        <CardContent>
+          <CategoryCountChart items={items} compact />
         </CardContent>
       </Card>
     </div>
