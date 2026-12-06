@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, BarChart3 } from "lucide-react";
+import { BatchClassifier } from "@/components/batch-classifier";
 import { CategoryCountChart } from "@/components/charts/category-count-chart";
 import { useRecap } from "@/components/recap-provider";
 import { SingleClassifier } from "@/components/single-classifier";
@@ -50,16 +51,7 @@ export default function KlasifikasiPage() {
         </TabsContent>
 
         <TabsContent value="batch">
-          <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
-            <CardHeader>
-              <CardTitle className="text-base font-semibold text-text-primary">
-                Klasifikasi banyak ulasan
-              </CardTitle>
-              <CardDescription className="text-sm text-text-secondary">
-                Fitur input per baris dan unggah CSV disiapkan pada langkah berikutnya.
-              </CardDescription>
-            </CardHeader>
-          </Card>
+          <BatchClassifier />
         </TabsContent>
       </Tabs>
 
