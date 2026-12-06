@@ -9,7 +9,7 @@ services:
     dockerContext: .
     healthCheckPath: /health
     autoDeployTrigger: commit
-    branch: feat/app-ui # Ganti ke main setelah PR di-merge
+    branch: main
     envVars:
       - key: ONNX_FILE
         value: model_quantized.onnx

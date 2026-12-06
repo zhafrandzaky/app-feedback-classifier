@@ -1,6 +1,6 @@
 # 09. Rencana Part 2
 
-Status: implementasi model (`notebooks/06`, `07`, `08`) selesai di `main`, dan aplikasi web (`app/backend`, `app/frontend`) selesai di cabang `feat/app-ui` serta aktif di produksi (menunggu penggabungan PR ke `main`). Rincian aplikasi web terdokumentasi di [16-app.md](16-app.md).
+Status: implementasi model (`notebooks/06`, `07`, `08`) selesai di `main`, dan aplikasi web (`app/backend`, `app/frontend`) selesai, digabung ke `main` melalui PR #31, dan aktif di produksi. Rincian aplikasi web terdokumentasi di [16-app.md](16-app.md).
 
 ## Perkiraan cakupan
 
@@ -53,7 +53,7 @@ Prinsip desain:
 | Model Transformer | IndoBERT base p1 (`indobenchmark/indobert-base-p1`) sebagai model utama, IndoBERTweet sebagai pembanding; hasil notebook 07 v2: IndoBERTweet terbaik menurut F1 validasi (0,9489), setara dengan IndoBERT p1 | 2026-12-05 | Paling banyak dipakai untuk klasifikasi teks Indonesia, ukuran base cukup ringan untuk backend CPU. Rincian di [14-transformer.md](14-transformer.md) |
 | Hosting model | Hugging Face Hub, model publik [`ziona-zyy/indobertweet-app-feedback-ewallet`](https://huggingface.co/ziona-zyy/indobertweet-app-feedback-ewallet) | 2026-12-05 | Dimuat langsung oleh backend Flask di Hugging Face Spaces dengan `from_pretrained` |
 | Hosting backend | Render Free web service (Docker), [`https://app-feedback-api.onrender.com`](https://app-feedback-api.onrender.com) | 2026-12-06 | Docker dan Gradio Space Hugging Face kini butuh paket berbayar untuk akun gratis; model dan file ONNX (`reduce_range=True`, int8 187,51 MB) tetap di Hugging Face Hub. Setelah optimasi `MINI_BATCH_SIZE=8`, padding dinamis per potongan, dan pembatasan arena glibc, memori Docker lokal idle `262,4 MiB` dan puncak batch 64 ulasan panjang `282,7 MiB` (< 450 MB); prediksi Render cocok 100% dengan lokal |
-| Hosting frontend | Vercel, [`https://app-feedback-classifier.vercel.app`](https://app-feedback-classifier.vercel.app) | 2026-12-06 | Root directory `app/frontend`, production branch sementara `feat/app-ui` (ganti ke `main` setelah PR di-merge). Browser memanggil backend lewat proxy same-origin Next.js (`/api/backend/*`), sehingga `ALLOWED_ORIGINS` (`http://localhost:3000,https://app-feedback-classifier.vercel.app`) menjadi cadangan untuk akses langsung dan `ALLOWED_ORIGIN_REGEX` untuk preview bersifat opsional |
+| Hosting frontend | Vercel, [`https://app-feedback-classifier.vercel.app`](https://app-feedback-classifier.vercel.app) | 2026-12-06 | Root directory `app/frontend`, production branch `main`. Browser memanggil backend lewat proxy same-origin Next.js (`/api/backend/*`), sehingga `ALLOWED_ORIGINS` (`http://localhost:3000,https://app-feedback-classifier.vercel.app`) menjadi cadangan untuk akses langsung dan `ALLOWED_ORIGIN_REGEX` untuk preview bersifat opsional |
 
 Struktur folder `app/` yang diimplementasikan:
 

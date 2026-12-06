@@ -21,6 +21,13 @@ Konvensi:
 
 ## Belum dirilis
 
+### Branch produksi aplikasi ke `main` (6 Des 2026)
+
+Mengapa: PR #31 (aplikasi web) sudah digabung ke `main` (merge commit `9ba4331`), sehingga deploy produksi tidak lagi mengikuti branch `feat/app-ui`.
+
+- `render.yaml`: `branch: feat/app-ui` diganti `branch: main`.
+- Dokumen yang masih menyebut `feat/app-ui` sebagai branch produksi sementara diperbarui: `app/backend/README.md`, `app/frontend/README.md`, `docs/16-app.md`, `docs/09-part2-roadmap.md`, dan `docs/README.md`.
+
 ### Aplikasi web klasifikasi ulasan (6 Des 2026)
 
 Mengapa: ketentuan Part 2 membutuhkan aplikasi web yang memanfaatkan model Transformer terbaik (`IndoBERTweet`) dengan input teks, tombol Prediksi, label serta probabilitas, dan minimal dua visualisasi yang dapat diakses penguji tanpa instalasi lokal.

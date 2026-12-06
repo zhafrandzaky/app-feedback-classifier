@@ -91,7 +91,7 @@ Isi `app/frontend/.env.local` dengan `API_URL=http://localhost:7860` dan `NEXT_P
 
 ## Cara deploy
 
-- **Backend (Render)**: melalui Blueprint [`render.yaml`](../render.yaml) (`New > Blueprint`, pilih repo `app-feedback-classifier`, `rootDir: app/backend`, `plan: free`, `region: singapore`). Setelah PR digabung ke `main`, ubah field `branch` pada `render.yaml` dari `feat/app-ui` ke `main`.
+- **Backend (Render)**: melalui Blueprint [`render.yaml`](../render.yaml) (`New > Blueprint`, pilih repo `app-feedback-classifier`, `rootDir: app/backend`, `plan: free`, `region: singapore`). Field `branch` pada `render.yaml` bernilai `main`.
 - **Frontend (Vercel)**: hubungkan repo dengan Root Directory `app/frontend`, tambahkan Environment Variables `API_URL` dan `NEXT_PUBLIC_API_URL` bernilai `https://app-feedback-api.onrender.com` sebelum build, lalu atur Production Branch ke `main` setelah PR digabung (panduan rinci ada di [app/frontend/README.md](../app/frontend/README.md)).
 
 ## Tautan produksi
