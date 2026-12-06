@@ -13,6 +13,7 @@ dist/
 
 # Virtual environments
 .venv/
+.venv-export/
 venv/
 env/
 .conda/
@@ -83,6 +84,7 @@ pnpm-debug.log*
 app/backend/model_cache/
 app/frontend/test-results/
 app/frontend/playwright-report/
+export/
 
 # ---------------------------------------------------------------
 # Rahasia dan konfigurasi lokal
