@@ -54,7 +54,7 @@ def build_onnx_section(verification_csv: Path) -> str:
         '\n## Versi ONNX\n\n'
         'Subfolder `onnx/` menyediakan berkas model terkonversi untuk inferensi CPU tanpa PyTorch:\n\n'
         '- `model.onnx`: ONNX fp32 (opset 17).\n'
-        '- `model_quantized.onnx`: ONNX int8 hasil kuantisasi dinamis (`QInt8`, `per_channel=True`, mengecualikan 12 node FFN `output/dense/MatMul`).\n'
+        '- `model_quantized.onnx`: ONNX int8 hasil kuantisasi dinamis (`QInt8`, `per_channel=True`, `reduce_range=True`, mengecualikan 12 node FFN `output/dense/MatMul`).\n'
         '- `tokenizer.json`, `config.json`, dan `model_config.json`: konfigurasi tokenizer dan prapemrosesan `clean_light`.\n\n'
         '### Cara pakai singkat\n\n'
         '1. Unduh berkas dari subfolder `onnx/` memakai `huggingface_hub.hf_hub_download`.\n'

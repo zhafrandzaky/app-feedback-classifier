@@ -5,10 +5,12 @@ frequently introduces breaking changes with optimum exporters, whereas
 torch.onnx.export gives direct control over opset 17, input/output tensor
 names, dynamic batch/sequence axes, and single-file output.
 
-Dynamic quantization defaults to QInt8 with per_channel=True and excludes the
-12 BERT FFN down-projection MatMul nodes (/output/dense/ without /attention/)
-to avoid post-GELU activation outlier degradation while shrinking the model
-from ~422 MiB to ~188 MiB for Render Free (512 MB RAM).
+Dynamic quantization defaults to QInt8 with per_channel=True,
+reduce_range=True (7-bit range [-64, 64] to prevent 16-bit VPMADDUBSW
+overflow saturation on non-VNNI x86-64 CPUs), and excludes the 12 BERT FFN
+down-projection MatMul nodes (/output/dense/ without /attention/) to avoid
+post-GELU activation outlier degradation while shrinking the model from
+~422 MiB to ~188 MiB for Render Free (512 MB RAM).
 """
 
 from __future__ import annotations
@@ -136,6 +138,7 @@ def quantize_int8(
     fp32_path: Path,
     int8_path: Path,
     per_channel: bool = True,
+    reduce_range: bool = True,
     nodes_to_exclude: list[str] | None = None,
 ) -> None:
     """Apply dynamic QInt8 quantization to ONNX fp32 model."""
@@ -144,6 +147,7 @@ def quantize_int8(
         model_output=str(int8_path),
         weight_type=QuantType.QInt8,
         per_channel=per_channel,
+        reduce_range=reduce_range,
         nodes_to_exclude=nodes_to_exclude or None,
     )
 
@@ -167,6 +171,12 @@ def parse_args() -> argparse.Namespace:
         help='Disable per-channel dynamic quantization (enabled by default).',
     )
     parser.add_argument(
+        '--no-reduce-range',
+        action='store_false',
+        dest='reduce_range',
+        help='Disable 7-bit reduce_range quantization (enabled by default).',
+    )
+    parser.add_argument(
         '--quantize-ffn-output',
         action='store_false',
         dest='exclude_ffn_output',
@@ -178,7 +188,11 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help='Additional ONNX node names to exclude from quantization.',
     )
-    parser.set_defaults(per_channel=True, exclude_ffn_output=True)
+    parser.set_defaults(
+        per_channel=True,
+        reduce_range=True,
+        exclude_ffn_output=True,
+    )
     return parser.parse_args()
 
 
@@ -213,12 +227,14 @@ def main() -> None:
 
     print(
         f'Quantizing to int8 (per_channel={args.per_channel}, '
+        f'reduce_range={args.reduce_range}, '
         f'excluded_nodes={len(excluded)}) at {int8_path}...'
     )
     quantize_int8(
         fp32_path,
         int8_path,
         per_channel=args.per_channel,
+        reduce_range=args.reduce_range,
         nodes_to_exclude=excluded,
     )
 

@@ -4,16 +4,19 @@ from __future__ import annotations
 
 import argparse
 import csv
+import importlib.util
 import json
 import sys
 import time
 from pathlib import Path
 
 import numpy as np
+import onnx
 import onnxruntime as ort
 import pandas as pd
 import torch
 from huggingface_hub import hf_hub_download
+from onnx import TensorProto, numpy_helper
 from sklearn.metrics import accuracy_score, f1_score
 from tokenizers import Tokenizer
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
@@ -21,10 +24,15 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 SCRIPT_DIR = Path(__file__).resolve().parent
 BACKEND_DIR = SCRIPT_DIR.parent
 REPO_ROOT = BACKEND_DIR.parent.parent
-if str(BACKEND_DIR) not in sys.path:
-    sys.path.insert(0, str(BACKEND_DIR))
 
-from app.text_cleaning import clean_light  # noqa: E402
+_tc_spec = importlib.util.spec_from_file_location(
+    'text_cleaning',
+    BACKEND_DIR / 'app' / 'text_cleaning.py',
+)
+assert _tc_spec is not None and _tc_spec.loader is not None
+_tc_mod = importlib.util.module_from_spec(_tc_spec)
+_tc_spec.loader.exec_module(_tc_mod)
+clean_light = _tc_mod.clean_light
 
 MODEL_ID = 'ziona-zyy/indobertweet-app-feedback-ewallet'
 MAX_LEN = 128
@@ -187,11 +195,33 @@ def create_ort_session(model_path: Path, intra_threads: int) -> ort.InferenceSes
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = intra_threads
     opts.inter_op_num_threads = 1
+    opts.add_session_config_entry('session.x64quantprecision', '1')
     return ort.InferenceSession(
         str(model_path),
         sess_options=opts,
         providers=['CPUExecutionProvider'],
     )
+
+
+def check_int8_weight_range(model_path: Path) -> tuple[int, int]:
+    """Verify int8 weight initializers stay within reduce_range bounds [-64, 64]."""
+    model = onnx.load(str(model_path))
+    mins: list[int] = []
+    maxs: list[int] = []
+    for init in model.graph.initializer:
+        if init.data_type == TensorProto.INT8:
+            arr = numpy_helper.to_array(init)
+            mins.append(int(arr.min()))
+            maxs.append(int(arr.max()))
+    if not mins:
+        raise ValueError(f'No INT8 initializers found in {model_path}')
+    global_min, global_max = min(mins), max(maxs)
+    print(f'INT8 initializer weight range: [{global_min}, {global_max}]')
+    if global_min < -64 or global_max > 64:
+        raise ValueError(
+            f'INT8 weights exceed 7-bit reduce_range bounds [-64, 64]: [{global_min}, {global_max}]'
+        )
+    return global_min, global_max
 
 
 def run_onnx_batched(
@@ -353,6 +383,7 @@ def main() -> None:
 
     fp32_path = export_dir / 'model.onnx'
     int8_path = export_dir / 'model_quantized.onnx'
+    check_int8_weight_range(int8_path)
     ort_fp32 = create_ort_session(fp32_path, intra_threads=2)
     ort_int8 = create_ort_session(int8_path, intra_threads=2)
 

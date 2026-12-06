@@ -81,6 +81,7 @@ class Classifier:
         opts.intra_op_num_threads = self.config.ort_threads
         opts.inter_op_num_threads = 1
         opts.enable_cpu_mem_arena = False
+        opts.add_session_config_entry('session.x64quantprecision', '1')
 
         session = ort.InferenceSession(
             str(onnx_path),
