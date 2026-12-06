@@ -19,14 +19,12 @@ Evaluasi memakai split yang sama dengan Part 1 agar perbandingan adil, dengan ma
 
 ## Penyajian model
 
-Rencana awal, akan disesuaikan dengan framework yang dipilih:
-
-- API inferensi ringan (misalnya FastAPI) yang menerima teks dan mengembalikan label beserta probabilitas.
-- Alternatif tanpa server: model klasik atau model Transformer yang dikonversi ke ONNX, atau layanan hosting model seperti Hugging Face Spaces.
+- API inferensi ringan memakai Flask (Python 3.11) dengan inferensi ONNX Runtime int8 di folder `app/backend`, menyediakan endpoint `/health`, `/predict`, dan `/predict/batch` yang menerima teks ulasan dan mengembalikan label beserta probabilitas.
+- Berkas model dan ONNX disimpan di Hugging Face Hub (`ziona-zyy/indobertweet-app-feedback-ewallet`) dan diunduh oleh layanan backend di Render Free web service (Docker).
 
 ## Aplikasi
 
-Framework belum dipilih. Kandidat:
+Kandidat yang dipertimbangkan sebelum keputusan:
 
 | Framework | Kelebihan | Pertimbangan |
 |---|---|---|
@@ -51,8 +49,12 @@ Prinsip desain:
 
 | Keputusan | Pilihan | Tanggal | Alasan |
 |---|---|---|---|
-| Framework aplikasi | Belum | | |
+| Framework aplikasi | Next.js (TypeScript strict, App Router) + Tailwind CSS + shadcn/ui + Lucide + Recharts, deploy Vercel; backend Flask + ONNX Runtime di folder `app/backend` | 2026-12-04 | Memenuhi brief Part 2 (input, tombol Prediksi, label dan probabilitas, minimal dua visual), web dapat dibuka penguji tanpa instalasi, backend Python dapat memakai tokenizer dan aturan `clean_light` yang sama dengan notebook 07 |
 | Model Transformer | IndoBERT base p1 (`indobenchmark/indobert-base-p1`) sebagai model utama, IndoBERTweet sebagai pembanding; hasil notebook 07 v2: IndoBERTweet terbaik menurut F1 validasi (0,9489), setara dengan IndoBERT p1 | 2026-12-05 | Paling banyak dipakai untuk klasifikasi teks Indonesia, ukuran base cukup ringan untuk backend CPU. Rincian di [14-transformer.md](14-transformer.md) |
 | Hosting model | Hugging Face Hub, model publik [`ziona-zyy/indobertweet-app-feedback-ewallet`](https://huggingface.co/ziona-zyy/indobertweet-app-feedback-ewallet) | 2026-12-05 | Dimuat langsung oleh backend Flask di Hugging Face Spaces dengan `from_pretrained` |
+| Hosting backend | Render Free web service (Docker) | 2026-12-05 | Docker dan Gradio Space Hugging Face kini butuh paket berbayar untuk akun gratis; model dan file ONNX tetap di Hugging Face Hub. URL dicatat setelah Fase 3 |
 
-Struktur folder `app/` dibuat setelah framework diputuskan.
+Struktur folder `app/` yang direncanakan:
+
+- `app/backend/` (Flask API)
+- `app/frontend/` (Next.js)
