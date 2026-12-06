@@ -120,9 +120,10 @@ Backend dikonfigurasi melalui Blueprint [`render.yaml`](../../render.yaml) di ro
 
 Catatan penting untuk Render Free (RAM 512 MB):
 
-- Citra memakai model terkuantisasi `model_quantized.onnx` (int8, `reduce_range=True` rentang bobot `[-64, 64]`, 187,51 MB) bersama `session.x64quantprecision = "1"`, `ORT_THREADS=1`, dan 1 worker Gunicorn untuk mencegah saturasi 16-bit (`VPMADDUBSW`) pada CPU non-VNNI; model fp32 (421,96 MB) tidak muat di batas RAM 512 MB.
+- Citra memakai model terkuantisasi `model_quantized.onnx` (int8, `reduce_range=True` rentang bobot `[-64, 64]`, 187,51 MB) bersama `session.x64quantprecision = "1"`, `ORT_THREADS=1`, dan 1 worker Gunicorn (`--threads 2`) untuk mencegah saturasi 16-bit (`VPMADDUBSW`) pada CPU non-VNNI serta menjaga penggunaan RAM; model fp32 (421,96 MB) tidak muat di batas RAM 512 MB.
+- `/predict/batch` tetap menerima hingga 64 teks per permintaan, namun inferensi ONNX dijalankan per potongan `MINI_BATCH_SIZE = 8` teks berurutan panjang dengan padding dinamis per potongan (`enable_padding(length=None)`, `max_length = 128`), `enable_cpu_mem_arena = False`, `enable_mem_pattern = False`, lock inferensi antar-thread, serta `gc.collect()` dan `malloc_trim(0)` setelah batch selesai (`MALLOC_ARENA_MAX=2`, `MALLOC_MMAP_THRESHOLD_=131072`). Di sisi frontend, permintaan banyak ulasan juga dibagi per 16 ulasan.
 - Berkas model diunduh saat tahap *build* Docker (`python scripts/download_model.py`) agar *cold start* tidak mengunduh ulang dari Hugging Face Hub.
-- Konsumsi memori dari uji kontainer Docker lokal (`docker stats --no-stream`) tercatat sebesar 361,6 MiB setelah satu prediksi (tab Metrics memori di dasbor Render hanya tersedia pada paket berbayar).
+- Konsumsi memori dari uji kontainer Docker lokal (`docker stats --no-stream` dengan batas `--memory=512m`) setelah pembaruan manajemen memori batch: `262,4 MiB` saat idle, puncak **`282,7 MiB`** selama pemrosesan batch 64 ulasan panjang (~1.400 karakter / `truncated = True` pada 128 token, `elapsed_ms = 7.309,6 ms`), dan turun kembali ke `262,3 MiB` setelah batch selesai (di bawah target `< 450 MB`; sebelumnya idle `361,6 MiB` dan puncak batch mencapai `495,0 MiB` tanpa pembatasan arena glibc). Tab Metrics memori di dasbor Render sendiri hanya tersedia pada paket berbayar.
 
 Layanan produksi aktif:
 

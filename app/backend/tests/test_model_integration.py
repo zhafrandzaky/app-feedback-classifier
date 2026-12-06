@@ -6,7 +6,7 @@ import pytest
 
 from app import create_app
 from app.config import LABELS, load_config
-from app.model import Classifier
+from app.model import MINI_BATCH_SIZE, Classifier
 
 
 def _model_ready_on_disk() -> bool:
@@ -79,3 +79,24 @@ def test_integration_truncated_and_batch_order() -> None:
     assert results[0]['truncated'] is True
     assert results[1]['text'] == short_review
     assert results[1]['truncated'] is False
+
+
+def test_integration_chunked_20_review_batch_preserves_order() -> None:
+    assert MINI_BATCH_SIZE == 8
+    cfg = load_config()
+    clf = Classifier(cfg)
+    clf.load()
+
+    mixed_texts = [
+        ('tolong tambah fitur laporan ' * ((idx % 6) + 1)).strip()
+        if idx % 2 == 0
+        else ('aplikasi sering keluar sendiri pas transaksi ' * ((idx % 10) + 1)).strip()
+        for idx in range(20)
+    ]
+    results = clf.predict_batch(mixed_texts)
+
+    assert len(results) == 20
+    for idx, item in enumerate(results):
+        assert item['text'] == mixed_texts[idx]
+        assert item['label'] in LABELS
+        assert 0.0 <= item['confidence'] <= 1.0

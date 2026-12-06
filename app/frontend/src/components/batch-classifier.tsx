@@ -46,7 +46,7 @@ import { formatInteger } from "@/lib/format";
 import { LABELS, type Label } from "@/lib/labels";
 
 const MAX_BATCH_REVIEWS = 500;
-const CHUNK_SIZE = 32;
+const CHUNK_SIZE = 16;
 const DEFAULT_MAX_CHARS = 2000;
 
 export function BatchClassifier() {

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import ctypes
+import gc
 import json
+import threading
 from typing import Any
 
 import numpy as np
@@ -12,7 +15,15 @@ from tokenizers import Tokenizer
 from app.config import LABELS, LOW_CONFIDENCE_THRESHOLD, AppConfig
 from app.text_cleaning import clean_light
 
-MINI_BATCH_SIZE = 16
+MINI_BATCH_SIZE = 8
+
+
+def _trim_process_memory() -> None:
+    """Release unused heap pages back to the Linux allocator when available."""
+    try:
+        ctypes.CDLL('libc.so.6').malloc_trim(0)
+    except Exception:
+        pass
 
 
 def _softmax(logits: np.ndarray) -> np.ndarray:
@@ -34,6 +45,7 @@ class Classifier:
         self._session: ort.InferenceSession | None = None
         self._tokenizer: Tokenizer | None = None
         self._input_names: set[str] = set()
+        self._infer_lock = threading.Lock()
 
     def load(self) -> None:
         """Load model_config.json, tokenizer.json, and ONNX session, then warm up."""
@@ -75,12 +87,13 @@ class Classifier:
 
         tokenizer = Tokenizer.from_file(str(tokenizer_path))
         tokenizer.enable_truncation(max_length=self.max_len)
-        tokenizer.enable_padding(pad_id=pad_id, pad_token='[PAD]')
+        tokenizer.enable_padding(pad_id=pad_id, pad_token='[PAD]', length=None)
 
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = self.config.ort_threads
         opts.inter_op_num_threads = 1
         opts.enable_cpu_mem_arena = False
+        opts.enable_mem_pattern = False
         opts.add_session_config_entry('session.x64quantprecision', '1')
 
         session = ort.InferenceSession(
@@ -94,6 +107,7 @@ class Classifier:
         self._input_names = {inp.name for inp in session.get_inputs()}
 
         self.predict_batch(['aplikasi berjalan normal'])
+        _trim_process_memory()
         self.ready = True
 
     def predict_batch(self, texts: list[str]) -> list[dict[str, Any]]:
@@ -134,7 +148,8 @@ class Classifier:
                     dtype=np.int64,
                 )
 
-            logits = self._session.run(['logits'], feed)[0].astype(np.float32)
+            with self._infer_lock:
+                logits = self._session.run(['logits'], feed)[0].astype(np.float32)
             probs = _softmax(logits)
 
             for orig_idx, enc, prob_row in zip(
@@ -147,6 +162,10 @@ class Classifier:
                     truncated=bool(enc.overflowing),
                 )
 
+            del encodings, feed, logits, probs
+
+        gc.collect()
+        _trim_process_memory()
         return [item for item in results if item is not None]
 
     def _format_prediction(
