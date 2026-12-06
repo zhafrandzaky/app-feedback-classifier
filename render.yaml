@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: app-feedback-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: app/backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    branch: feat/app-ui # Ganti ke main setelah PR di-merge
+    envVars:
+      - key: ONNX_FILE
+        value: model_quantized.onnx
+      - key: ORT_THREADS
+        value: "1"
+      - key: ALLOWED_ORIGINS
+        value: http://localhost:3000,https://app-feedback-classifier.vercel.app

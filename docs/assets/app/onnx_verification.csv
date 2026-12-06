@@ -1,0 +1,4 @@
+engine,n_samples,tokenizer_match_pct,agreement_vs_pytorch_pct,max_prob_diff_vs_pytorch,accuracy,f1_macro,f1_delta_vs_pytorch,file_size_mb,avg_ms_2threads,avg_ms_1thread,gate_status
+pytorch_fp32,1000,100.0,100.0,0.0,0.945,0.938,0.0,421.78,36.16,62.68,BASELINE
+onnx_fp32,1000,100.0,100.0,1e-05,0.945,0.938,0.0,421.96,30.41,52.95,PASS
+onnx_int8,1000,100.0,99.1,0.49473,0.949,0.9491,0.0111,187.51,17.69,29.65,PASS

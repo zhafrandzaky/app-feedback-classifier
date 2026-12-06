@@ -37,7 +37,9 @@ app-feedback-classifier/
 |-- models/             Artefak model terlatih (tidak di-commit)
 |-- reports/figures/    Grafik untuk laporan dan presentasi
 |-- docs/               Dokumentasi proyek lengkap
-|-- app/                Aplikasi web atau mobile (Part 2, belum dimulai)
+|-- app/                Aplikasi web Next.js + backend API Flask ONNX int8
+|-- scripts/            Skrip utilitas (uji asap deployment produksi)
+|-- render.yaml         Konfigurasi Render Blueprint untuk layanan backend
 |-- .claude/skills/     Panduan kerja untuk asisten AI di repo ini
 |-- CLAUDE.md           Aturan repositori
 `-- requirements.txt    Dependensi untuk menjalankan notebook secara lokal
@@ -81,9 +83,21 @@ jupyter notebook notebooks/
 
 Path `/kaggle/input` dan `/kaggle/working` di sel konfigurasi perlu diganti ke `data/raw` dan `data/processed` saat dijalankan lokal.
 
-## Rencana Part 2
+## Aplikasi web (Part 2)
 
-Part 2 belum dikonfirmasi asisten praktikum. Perkiraan cakupannya adalah model deep learning dan Transformer (misalnya IndoBERT), lalu aplikasi web atau mobile yang memakai model tersebut. Pilihan framework (Next.js TypeScript, Flutter, atau React Native TypeScript) belum ditentukan. Lihat [docs/09-part2-roadmap.md](docs/09-part2-roadmap.md).
+Aplikasi klasifikasi ulasan berbasis web menggunakan model IndoBERTweet (`ziona-zyy/indobertweet-app-feedback-ewallet`) terkuantisasi ONNX Runtime int8 (`187,51 MB`):
+
+- Demo web (Vercel): [`https://app-feedback-classifier.vercel.app`](https://app-feedback-classifier.vercel.app)
+- Backend API (Render Free, Docker): [`https://app-feedback-api.onrender.com`](https://app-feedback-api.onrender.com)
+- Model publik (Hugging Face Hub): [`ziona-zyy/indobertweet-app-feedback-ewallet`](https://huggingface.co/ziona-zyy/indobertweet-app-feedback-ewallet)
+
+Fitur utama antarmuka web:
+
+- Klasifikasi satu ulasan (disertai contoh cepat per kategori, chip `"Juga terkait"` saat probabilitas kedua `>= 0,30`, peringatan keyakinan rendah `< 0,50`, lipatan teks hasil `clean_light`, dan grafik probabilitas).
+- Klasifikasi banyak ulasan per baris atau unggah berkas CSV (kolom wajib `text`, kolom opsional `app`), ringkasan distribusi, tabel paginasi, dan unduh hasil CSV.
+- Halaman `/rekap` dengan penyimpanan sesi lokal browser hingga `2.000` ulasan, 4 visualisasi distribusi/komposisi/sebaran, serta halaman `/tentang` yang merangkum metrik model Part 1 vs Part 2 dan verifikasi kuantisasi ONNX.
+
+Rincian arsitektur, kontrak API, deployment, dan hasil pengujian tersedia di [docs/16-app.md](docs/16-app.md) serta [app/README.md](app/README.md). Untuk catatan *roadmap* Part 2 lihat [docs/09-part2-roadmap.md](docs/09-part2-roadmap.md).
 
 ## Kontribusi
 

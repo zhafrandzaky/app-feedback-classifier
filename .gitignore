@@ -13,6 +13,7 @@ dist/
 
 # Virtual environments
 .venv/
+.venv-export/
 venv/
 env/
 .conda/
@@ -64,10 +65,11 @@ reports/*.pdf
 ~$*
 
 # ---------------------------------------------------------------
-# Aplikasi Part 2 (Node / Flutter / React Native)
+# Aplikasi Part 2 (Next.js / Flask backend)
 # ---------------------------------------------------------------
 node_modules/
 .next/
+.vercel/
 out/
 .expo/
 .dart_tool/
@@ -79,6 +81,10 @@ coverage/
 npm-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+app/backend/model_cache/
+app/frontend/test-results/
+app/frontend/playwright-report/
+export/
 
 # ---------------------------------------------------------------
 # Rahasia dan konfigurasi lokal

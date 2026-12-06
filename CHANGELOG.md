@@ -21,6 +21,16 @@ Konvensi:
 
 ## Belum dirilis
 
+### Aplikasi web klasifikasi ulasan (6 Des 2026)
+
+Mengapa: ketentuan Part 2 membutuhkan aplikasi web yang memanfaatkan model Transformer terbaik (`IndoBERTweet`) dengan input teks, tombol Prediksi, label serta probabilitas, dan minimal dua visualisasi yang dapat diakses penguji tanpa instalasi lokal.
+
+- **Ekspor dan verifikasi ONNX (`scripts/export_onnx.py` & `verify_onnx.py`)**: mengekspor IndoBERTweet dari Hugging Face Hub menjadi `model.onnx` (`421,96 MB`) dan `model_quantized.onnx` (QInt8 dinamis `reduce_range=True`, pengecualian 12 node FFN output, `187,51 MB`). Pada 1.000 sampel uji, `onnx_int8` mencapai kesesuaian prediksi `99,1%` terhadap PyTorch fp32 (`F1 macro 0,9491` vs `0,9380`), sekaligus mengatasi saturasi accumulator 16-bit pada CPU non-VNNI memakai `session.x64quantprecision = "1"`.
+- **Backend API (`app/backend/`)**: layanan Flask + Gunicorn (`1` worker, `2` thread) dengan `clean_light`, `GET /health`, `POST /predict`, dan `POST /predict/batch` (maksimal `64` teks, `2.000` karakter per ulasan). Untuk mencegah OOM di Render Free (`512 MB`), inferensi batch dipotong per `MINI_BATCH_SIZE = 8` dengan padding dinamis (`max_length = 128`), `enable_mem_pattern = False`, `MALLOC_ARENA_MAX=2`, `MALLOC_MMAP_THRESHOLD_=131072`, lock inferensi, dan `gc.collect()` + `malloc_trim(0)`. Uji Docker `--memory=512m` pada batch 64 teks panjang (`1.400` karakter): idle `262,4 MiB`, puncak `282,7 MiB`, pasca-batch `262,3 MiB`.
+- **Frontend (`app/frontend/`)**: Next.js 16 (App Router, TypeScript `strict`, Tailwind CSS, shadcn/ui, Recharts, Lucide) dengan rute `/`, `/rekap`, `/tentang`, proxy *same-origin* `/api/backend/:path*`, polling cold start `/health` hingga `120` detik (`keep-alive` tiap 10 menit), mode terang/gelap, responsif hingga `360 px`, serta unggah CSV (`CHUNK_SIZE = 16`).
+- **Deployment dan pengujian**: backend aktif di Render (`https://app-feedback-api.onrender.com`), frontend di Vercel (`https://app-feedback-classifier.vercel.app`). Seluruh `20` pengujian backend (`pytest`), `ruff`, `13` unit test frontend (Vitest + Testing Library), `5` skenario E2E Playwright (`--trace off`), uji asap produksi (`scripts/smoke-prod.sh`, 5/5 cocok), uji 200 ulasan acak produksi (`docs/assets/app/`), dan pemindaian emoji/trailer AI lulus.
+- **Dokumen**: [docs/16-app.md](docs/16-app.md), [app/README.md](app/README.md), [app/backend/README.md](app/backend/README.md), [app/frontend/README.md](app/frontend/README.md), [docs/09-part2-roadmap.md](docs/09-part2-roadmap.md), [docs/README.md](docs/README.md), dan [README.md](README.md).
+
 ### Angka resmi notebook 08 (5 Des 2026)
 
 Mengapa: Save Version v1 notebook 08 selesai di Kaggle (scriptVersionId 378499373, CPU, 3 menit 36 detik). Angka resmi perlu dicatat di notebook dan dokumen.

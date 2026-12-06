@@ -1,0 +1,15 @@
+.venv/
+.venv-export/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+model_cache/
+tests/
+.env
+.env.*
+!.env.example
+scripts/export_onnx.py
+scripts/verify_onnx.py
+scripts/upload_onnx.py
+scripts/requirements-export.txt
