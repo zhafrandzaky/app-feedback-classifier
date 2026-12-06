@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Papa from "papaparse";
 import {
   AlertCircle,
   BarChart3,
@@ -37,35 +36,18 @@ import {
   downloadPredictionsCsv,
   type ExportablePrediction,
 } from "@/lib/csv-export";
+import {
+  isSupportedCsvFile,
+  parseLinesInput,
+  parseReviewsCsv,
+  type ParsedReviewRow,
+} from "@/lib/csv-parser";
 import { formatInteger } from "@/lib/format";
 import { LABELS, type Label } from "@/lib/labels";
 
 const MAX_BATCH_REVIEWS = 500;
 const CHUNK_SIZE = 32;
 const DEFAULT_MAX_CHARS = 2000;
-
-interface ParsedReviewRow {
-  text: string;
-  app?: string;
-}
-
-const KNOWN_APPS = new Map<string, string>([
-  ["dana", "DANA"],
-  ["gopay", "GoPay"],
-  ["ovo", "OVO"],
-  ["shopeepay", "ShopeePay"],
-]);
-
-function normalizeAppName(raw: unknown): string | undefined {
-  if (typeof raw !== "string") {
-    return undefined;
-  }
-  const trimmed = raw.trim();
-  if (!trimmed) {
-    return undefined;
-  }
-  return KNOWN_APPS.get(trimmed.toLowerCase()) ?? trimmed;
-}
 
 export function BatchClassifier() {
   const { status: apiStatus, health, waitUntilReady } = useApiHealth();
@@ -97,71 +79,40 @@ export function BatchClassifier() {
     };
   }, []);
 
-  const lineRows = React.useMemo<ParsedReviewRow[]>(() => {
-    return linesText
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0)
-      .map((text) => ({ text }));
-  }, [linesText]);
+  const lineRows = React.useMemo<ParsedReviewRow[]>(
+    () => parseLinesInput(linesText),
+    [linesText]
+  );
 
   const activeRows = inputMode === "lines" ? lineRows : csvRows;
 
   const handleCsvFile = (file: File) => {
     setErrorMessage(null);
-    const isCsvName = file.name.toLowerCase().endsWith(".csv");
-    const isCsvMime =
-      file.type === "" ||
-      file.type === "text/csv" ||
-      file.type === "application/vnd.ms-excel" ||
-      file.type === "text/plain";
-
-    if (!isCsvName && !isCsvMime) {
+    if (!isSupportedCsvFile(file)) {
       setCsvFilename(null);
       setCsvRows([]);
       setErrorMessage("File harus berformat CSV dan memiliki kolom text.");
       return;
     }
 
-    Papa.parse<Record<string, unknown>>(file, {
-      header: true,
-      skipEmptyLines: true,
-      complete: (parsed) => {
-        const fields = (parsed.meta.fields ?? []).map((field) => field.trim());
-        if (!fields.includes("text")) {
+    file
+      .text()
+      .then((content) => {
+        const result = parseReviewsCsv(content);
+        if (!result.ok) {
           setCsvFilename(null);
           setCsvRows([]);
-          setErrorMessage("File harus berformat CSV dan memiliki kolom text.");
+          setErrorMessage(result.error);
           return;
         }
-
-        const extracted: ParsedReviewRow[] = [];
-        for (const row of parsed.data) {
-          const rawText = row.text;
-          if (typeof rawText === "string" && rawText.trim().length > 0) {
-            extracted.push({
-              text: rawText.trim(),
-              app: normalizeAppName(row.app),
-            });
-          }
-        }
-
-        if (extracted.length === 0) {
-          setCsvFilename(null);
-          setCsvRows([]);
-          setErrorMessage("Berkas CSV tidak memuat baris teks ulasan yang terisi.");
-          return;
-        }
-
         setCsvFilename(file.name);
-        setCsvRows(extracted);
-      },
-      error: () => {
+        setCsvRows(result.rows);
+      })
+      .catch(() => {
         setCsvFilename(null);
         setCsvRows([]);
         setErrorMessage("File harus berformat CSV dan memiliki kolom text.");
-      },
-    });
+      });
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {

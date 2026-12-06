@@ -14,8 +14,8 @@ import {
   YAxis,
 } from "recharts";
 import type { RecapItem } from "@/components/recap-provider";
-import { formatInteger, formatPercent } from "@/lib/format";
-import { LABEL_META, LABELS, type Label } from "@/lib/labels";
+import { formatInteger } from "@/lib/format";
+import { computeCategoryCounts, type CategoryCountRow } from "@/lib/recap-stats";
 
 interface CategoryCountChartProps {
   items: RecapItem[];
@@ -23,20 +23,9 @@ interface CategoryCountChartProps {
   includeSecondLabel?: boolean;
 }
 
-interface CategoryDatum {
-  label: Label;
-  primaryCount: number;
-  secondaryCount: number;
-  totalCount: number;
-  endLabel: string;
-  primaryEndLabel: string;
-  secondaryEndLabel: string;
-  color: string;
-}
-
 interface CustomTooltipProps {
   active?: boolean;
-  payload?: ReadonlyArray<{ payload: CategoryDatum }>;
+  payload?: ReadonlyArray<{ payload: CategoryCountRow }>;
   includeSecondLabel: boolean;
 }
 
@@ -68,43 +57,10 @@ export function CategoryCountChart({
   compact = false,
   includeSecondLabel = false,
 }: CategoryCountChartProps) {
-  const data = React.useMemo<CategoryDatum[]>(() => {
-    const primaryMap = new Map<Label, number>();
-    const secondaryMap = new Map<Label, number>();
-    for (const label of LABELS) {
-      primaryMap.set(label, 0);
-      secondaryMap.set(label, 0);
-    }
-
-    for (const item of items) {
-      primaryMap.set(item.label, (primaryMap.get(item.label) ?? 0) + 1);
-      if (includeSecondLabel && item.second_label) {
-        const second = item.second_label.label;
-        secondaryMap.set(second, (secondaryMap.get(second) ?? 0) + 1);
-      }
-    }
-
-    const totalItems = items.length;
-    return LABELS.map((label) => {
-      const primaryCount = primaryMap.get(label) ?? 0;
-      const secondaryCount = includeSecondLabel
-        ? (secondaryMap.get(label) ?? 0)
-        : 0;
-      const totalCount = primaryCount + secondaryCount;
-      const share = totalItems > 0 ? totalCount / totalItems : 0;
-      const endLabel = `${formatInteger(totalCount)} (${formatPercent(share, 1)})`;
-      return {
-        label,
-        primaryCount,
-        secondaryCount,
-        totalCount,
-        endLabel,
-        primaryEndLabel: !includeSecondLabel || secondaryCount === 0 ? endLabel : "",
-        secondaryEndLabel: includeSecondLabel && secondaryCount > 0 ? endLabel : "",
-        color: LABEL_META[label].colorVar,
-      };
-    }).sort((a, b) => b.totalCount - a.totalCount);
-  }, [items, includeSecondLabel]);
+  const data = React.useMemo<CategoryCountRow[]>(
+    () => computeCategoryCounts(items, includeSecondLabel),
+    [items, includeSecondLabel]
+  );
 
   const heightClass = compact ? "h-[210px]" : "h-[256px]";
 

@@ -21,6 +21,7 @@ Dokumentasi teknis dan non-teknis untuk proyek App Feedback Classifier, Kelompok
 | 13 | [Deep learning](13-deep-learning.md) | BiLSTM dengan embedding FastText, varian pembanding, evaluasi, model untuk aplikasi |
 | 14 | [Transformer](14-transformer.md) | Fine-tuning IndoBERT dan IndoBERTweet, pembersihan ringan, evaluasi, model untuk aplikasi |
 | 15 | [Perbandingan Part 1 vs Part 2](15-comparison.md) | Tabel perbandingan, uji signifikansi, analisis kesalahan bersama, biaya deployment |
+| 16 | [Aplikasi web](16-app.md) | Arsitektur backend/frontend, proxy same-origin, unit test, E2E, dan hasil pengujian produksi |
 
 ## Status singkat
 
