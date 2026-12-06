@@ -28,8 +28,8 @@ Salin `.env.example` menjadi `.env` jika perlu mengubah nilai bawaan:
 | `MODEL_SUBFOLDER` | `onnx` | Subfolder berkas ONNX di repo model |
 | `ONNX_FILE` | `model_quantized.onnx` | Berkas ONNX yang dimuat (`model.onnx` untuk fp32) |
 | `MODEL_DIR` | `./model_cache` (Docker: `/app/model_cache`) | Folder penyimpanan lokal berkas model |
-| `ALLOWED_ORIGINS` | `http://localhost:3000` | Daftar origin CORS dipisah koma |
-| `ALLOWED_ORIGIN_REGEX` | (kosong) | Pola regex origin CORS opsional (misalnya domain preview Vercel) |
+| `ALLOWED_ORIGINS` | `http://localhost:3000` (Render Blueprint: `http://localhost:3000,https://app-feedback-classifier.vercel.app`) | Daftar origin CORS dipisah koma |
+| `ALLOWED_ORIGIN_REGEX` | (kosong) | Pola regex origin CORS opsional (tidak wajib bila memakai proxy same-origin di Vercel) |
 | `ORT_THREADS` | `1` | Jumlah `intra_op_num_threads` ONNX Runtime |
 | `MAX_TEXT_CHARS` | `2000` | Batas maksimal karakter per ulasan |
 | `MAX_BATCH_SIZE` | `64` | Batas maksimal jumlah ulasan per `/predict/batch` |
@@ -135,3 +135,9 @@ Langkah deploy melalui Render Dashboard:
 2. Pilih repositori `app-feedback-classifier` dan branch `feat/app-ui`, lalu klik **Apply**.
 3. Setelah status layanan menjadi **Live**, periksa `/health` dan `/predict` untuk memastikan respons sesuai dengan lokal.
 4. Setelah pull request `feat/app-ui` digabung ke `main`, perbarui nilai `branch` di `render.yaml` dari `feat/app-ui` menjadi `main`.
+
+Mengubah `ALLOWED_ORIGINS` untuk domain frontend Vercel:
+
+1. Di [Render Blueprint](../../render.yaml), `ALLOWED_ORIGINS` sudah disetel menjadi `http://localhost:3000,https://app-feedback-classifier.vercel.app`.
+2. Untuk layanan yang sudah Live di Render Dashboard, buka **Environment** > ubah nilai `ALLOWED_ORIGINS` menjadi `http://localhost:3000,https://app-feedback-classifier.vercel.app` > klik **Save** (layanan akan redeploy otomatis).
+3. Catatan arsitektur: browser memanggil backend melalui proxy *same-origin* Next.js (`/api/backend/*`), sehingga CORS di backend hanya menjadi cadangan untuk akses lintas domain langsung (misalnya dari `curl` ber-header `Origin` atau klien API lain). `ALLOWED_ORIGIN_REGEX` untuk URL preview Vercel bersifat opsional dan tidak wajib diisi.
