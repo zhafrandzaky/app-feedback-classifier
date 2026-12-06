@@ -113,3 +113,20 @@ curl http://localhost:7860/health
 docker stats --no-stream feedback-api-test
 docker rm -f feedback-api-test
 ```
+
+## Deploy ke Render
+
+Backend dikonfigurasi melalui Blueprint [`render.yaml`](../../render.yaml) di root repositori untuk layanan web Docker gratis (`plan: free`, `region: singapore`, `rootDir: app/backend`, `dockerfilePath: ./Dockerfile`, `dockerContext: .`, `healthCheckPath: /health`, `autoDeployTrigger: commit`).
+
+Catatan penting untuk Render Free (RAM 512 MB):
+
+- Citra memakai model terkuantisasi `model_quantized.onnx` (int8, 187,51 MB) dengan `ORT_THREADS=1` dan 1 worker Gunicorn; model fp32 (421,96 MB) tidak muat di batas RAM 512 MB.
+- Berkas model diunduh saat tahap *build* Docker (`python scripts/download_model.py`) agar *cold start* tidak mengunduh ulang dari Hugging Face Hub.
+- Uji kontainer lokal mencatat konsumsi memori sebesar 361,6 MiB setelah satu prediksi.
+
+Langkah deploy melalui Render Dashboard:
+
+1. Buka Render Dashboard, pilih **New** > **Blueprint**.
+2. Pilih repositori `app-feedback-classifier` dan branch `feat/app-ui`, lalu klik **Apply**.
+3. Setelah status layanan menjadi **Live**, catat URL publik (berbentuk `https://app-feedback-api.onrender.com` atau dengan akhiran acak) di bagian ini dan di [docs/09-part2-roadmap.md](../../docs/09-part2-roadmap.md).
+4. Setelah pull request `feat/app-ui` digabung ke `main`, perbarui nilai `branch` di `render.yaml` dari `feat/app-ui` menjadi `main`.
