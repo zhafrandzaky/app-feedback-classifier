@@ -56,9 +56,7 @@ Konfigurasi proyek di Vercel Dashboard:
 4. Tambahkan Environment Variables untuk **Production** (dan **Preview** bila diperlukan):
    - `API_URL` = `https://app-feedback-api.onrender.com`
    - `NEXT_PUBLIC_API_URL` = `https://app-feedback-api.onrender.com`
-5. Pada **Settings** > **Git** > **Production Branch**:
-   - Gunakan `feat/app-ui` sementara selama fase pengembangan UI.
-   - Setelah pull request `feat/app-ui` digabung ke `main`, ubah **Production Branch** menjadi `main`.
+5. Pada **Settings** > **Environments** > **Production** > **Branch Tracking**, pastikan branch produksi adalah `main`.
 6. Klik **Deploy**. Setiap *push* ke branch produksi akan memicu deploy otomatis di Vercel.
 
 ## Mengganti URL backend

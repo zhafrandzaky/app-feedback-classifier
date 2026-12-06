@@ -37,7 +37,7 @@ Dokumentasi teknis dan non-teknis untuk proyek App Feedback Classifier, Kelompok
 | Notebook 06 BiLSTM + FastText | Selesai, Save Version v1: BiLSTM + FastText, F1 macro validasi 0,9332, uji 0,9225, test set manual 0,9125 |
 | Notebook 07 IndoBERT | Selesai, Save Version v2: IndoBERTweet base, F1 macro validasi 0,9489, uji 0,9378, test set manual 0,9360 (IndoBERT p1 setara: 0,9468 / 0,9411 / 0,9403) |
 | Notebook 08 perbandingan Part 1 vs Part 2 | Selesai, Save Version v1: IndoBERTweet lebih banyak benar dari SVM (McNemar p Holm 0,0074), selisih F1 macro uji +0,0061 belum nyata (bootstrap); unggul nyata atas BiLSTM |
-| Aplikasi web (`app/backend` & `app/frontend`) | Selesai di branch `feat/app-ui` (menunggu merge ke `main`): Render (`https://app-feedback-api.onrender.com`, ONNX int8 187,51 MB, puncak Docker batch 64 teks panjang 282,7 MiB), Vercel (`https://app-feedback-classifier.vercel.app`, 13 unit test, 5 E2E Playwright, 5/5 uji asap produksi lulus) |
+| Aplikasi web (`app/backend` & `app/frontend`) | Selesai, digabung ke `main` (PR #31): Render (`https://app-feedback-api.onrender.com`, ONNX int8 187,51 MB, puncak Docker batch 64 teks panjang 282,7 MiB), Vercel (`https://app-feedback-classifier.vercel.app`, 13 unit test, 5 E2E Playwright, 5/5 uji asap produksi lulus) |
 
 Tenggat Part 1: 2 Desember 2026.
 

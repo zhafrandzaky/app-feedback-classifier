@@ -133,9 +133,9 @@ Layanan produksi aktif:
 Langkah deploy melalui Render Dashboard:
 
 1. Buka Render Dashboard, pilih **New** > **Blueprint**.
-2. Pilih repositori `app-feedback-classifier` dan branch `feat/app-ui`, lalu klik **Apply**.
+2. Pilih repositori `app-feedback-classifier` dan branch `main`, lalu klik **Apply**.
 3. Setelah status layanan menjadi **Live**, periksa `/health` dan `/predict` untuk memastikan respons sesuai dengan lokal.
-4. Setelah pull request `feat/app-ui` digabung ke `main`, perbarui nilai `branch` di `render.yaml` dari `feat/app-ui` menjadi `main`.
+4. Layanan mengikuti branch `main` (nilai `branch` di `render.yaml`). Jika layanan dibuat sebelum perubahan ini, samakan juga **Settings** > **Build & Deploy** > **Branch** menjadi `main`.
 
 Mengubah `ALLOWED_ORIGINS` untuk domain frontend Vercel:
 
