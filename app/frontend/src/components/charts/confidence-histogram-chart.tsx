@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { BarChart3 } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -70,6 +71,20 @@ export function ConfidenceHistogramChart({
     }));
   }, [items]);
 
+  if (items.length === 0) {
+    return (
+      <div className="flex h-[240px] flex-col items-center justify-center gap-2 rounded-[var(--radius-chip)] border border-dashed border-border bg-surface-subtle/50 px-4 text-center">
+        <BarChart3 className="size-6 text-text-muted" aria-hidden="true" />
+        <p className="text-sm font-medium text-text-primary">
+          Belum ada ulasan yang diprediksi
+        </p>
+        <p className="text-xs text-text-muted">
+          Sebaran tingkat keyakinan akan tampil setelah ada hasil prediksi pada sesi ini.
+        </p>
+      </div>
+    );
+  }
+
   const maxCount = Math.max(1, ...data.map((bin) => bin.count));
   const ariaSummary = data
     .map((bin) => `${bin.range} ${bin.countText} ulasan`)
@@ -94,14 +109,16 @@ export function ConfidenceHistogramChart({
             />
             <XAxis
               dataKey="range"
-              tick={{ fill: "var(--text-primary)", fontSize: 12 }}
+              interval={0}
+              tick={{ fill: "var(--text-primary)", fontSize: 11 }}
               axisLine={{ stroke: "var(--border-token)" }}
               tickLine={false}
             />
             <YAxis
+              width={32}
               allowDecimals={false}
               domain={[0, Math.ceil(maxCount * 1.18)]}
-              tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+              tick={{ fill: "var(--text-muted)", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
             />
@@ -111,7 +128,7 @@ export function ConfidenceHistogramChart({
             />
             <Bar
               dataKey="count"
-              fill="var(--brand-accent)"
+              fill="var(--primary)"
               radius={[6, 6, 0, 0]}
               barSize={38}
             >
@@ -130,23 +147,25 @@ export function ConfidenceHistogramChart({
         </ResponsiveContainer>
       </div>
 
-      <table className="sr-only">
-        <caption>Sebaran tingkat keyakinan</caption>
-        <thead>
-          <tr>
-            <th>Rentang keyakinan</th>
-            <th>Jumlah ulasan</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((bin) => (
-            <tr key={bin.range}>
-              <td>{bin.range}</td>
-              <td>{bin.count}</td>
+      <div className="sr-only">
+        <table>
+          <caption>Sebaran tingkat keyakinan</caption>
+          <thead>
+            <tr>
+              <th>Rentang keyakinan</th>
+              <th>Jumlah ulasan</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((bin) => (
+              <tr key={bin.range}>
+                <td>{bin.range}</td>
+                <td>{bin.count}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

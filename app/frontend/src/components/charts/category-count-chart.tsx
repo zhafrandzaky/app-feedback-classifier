@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { BarChart3 } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -100,11 +101,25 @@ export function CategoryCountChart({
     }).sort((a, b) => b.totalCount - a.totalCount);
   }, [items, includeSecondLabel]);
 
-  const maxCount = Math.max(
-    1,
-    ...data.map((entry) => entry.totalCount)
-  );
+  const heightClass = compact ? "h-[210px]" : "h-[256px]";
 
+  if (items.length === 0) {
+    return (
+      <div
+        className={`${heightClass} flex flex-col items-center justify-center gap-2 rounded-[var(--radius-chip)] border border-dashed border-border bg-surface-subtle/50 px-4 text-center`}
+      >
+        <BarChart3 className="size-6 text-text-muted" aria-hidden="true" />
+        <p className="text-sm font-medium text-text-primary">
+          Belum ada ulasan yang diprediksi
+        </p>
+        <p className="text-xs text-text-muted">
+          Distribusi jumlah per kategori akan tampil setelah ada hasil prediksi pada sesi ini.
+        </p>
+      </div>
+    );
+  }
+
+  const maxCount = Math.max(1, ...data.map((entry) => entry.totalCount));
   const ariaSummary = data
     .map((entry) => `${entry.label} ${entry.endLabel}`)
     .join(", ");
@@ -133,13 +148,13 @@ export function CategoryCountChart({
       <div
         role="img"
         aria-label={`Jumlah ulasan per kategori: ${ariaSummary}`}
-        className={compact ? "h-[210px] w-full min-w-0" : "h-[256px] w-full min-w-0"}
+        className={`${heightClass} w-full min-w-0`}
       >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
             layout="vertical"
-            margin={{ top: 4, right: 92, left: 4, bottom: 4 }}
+            margin={{ top: 4, right: 100, left: 4, bottom: 4 }}
           >
             <CartesianGrid
               horizontal={false}
@@ -157,7 +172,8 @@ export function CategoryCountChart({
             <YAxis
               type="category"
               dataKey="label"
-              width={compact ? 124 : 138}
+              width={148}
+              interval={0}
               tick={{ fill: "var(--text-primary)", fontSize: 12 }}
               axisLine={false}
               tickLine={false}
@@ -222,27 +238,29 @@ export function CategoryCountChart({
         </ResponsiveContainer>
       </div>
 
-      <table className="sr-only">
-        <caption>Jumlah ulasan per kategori</caption>
-        <thead>
-          <tr>
-            <th>Kategori</th>
-            <th>Label utama</th>
-            {includeSecondLabel && <th>Label kedua</th>}
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((row) => (
-            <tr key={row.label}>
-              <td>{row.label}</td>
-              <td>{row.primaryCount}</td>
-              {includeSecondLabel && <td>{row.secondaryCount}</td>}
-              <td>{row.endLabel}</td>
+      <div className="sr-only">
+        <table>
+          <caption>Jumlah ulasan per kategori</caption>
+          <thead>
+            <tr>
+              <th>Kategori</th>
+              <th>Label utama</th>
+              {includeSecondLabel && <th>Label kedua</th>}
+              <th>Total</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((row) => (
+              <tr key={row.label}>
+                <td>{row.label}</td>
+                <td>{row.primaryCount}</td>
+                {includeSecondLabel && <td>{row.secondaryCount}</td>}
+                <td>{row.endLabel}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

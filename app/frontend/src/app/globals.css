@@ -34,6 +34,9 @@
   --brand-accent-hover: #1e40af;
   --brand-accent-fg: #ffffff;
   --brand-accent-soft: #e8f0fe;
+  --primary-btn: #1d4ed8;
+  --primary-btn-hover: #1e40af;
+  --primary-btn-fg: #ffffff;
 
   /* Warna status (terpisah dari warna label) */
   --status-success: #15803d;
@@ -74,8 +77,9 @@
   --card-foreground: var(--text-primary);
   --popover: var(--surface);
   --popover-foreground: var(--text-primary);
-  --primary: var(--brand-accent);
-  --primary-foreground: var(--brand-accent-fg);
+  --primary: var(--primary-btn);
+  --primary-hover: var(--primary-btn-hover);
+  --primary-foreground: var(--primary-btn-fg);
   --secondary: var(--surface-subtle);
   --secondary-foreground: var(--text-primary);
   --muted: var(--surface-subtle);
@@ -106,6 +110,9 @@
   --brand-accent-hover: #aec8ff;
   --brand-accent-fg: #0f172a;
   --brand-accent-soft: #1b2b4b;
+  --primary-btn: #2563eb;
+  --primary-btn-hover: #2f6df6;
+  --primary-btn-fg: #ffffff;
 
   --status-success: #4ade80;
   --status-success-bg: #132a20;

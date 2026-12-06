@@ -67,26 +67,30 @@ export function ConfidenceBarChart({ probabilities }: ConfidenceBarChartProps) {
     .join(", ");
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold text-text-primary">
           Tingkat keyakinan per kategori
         </h3>
-        <span className="text-xs text-text-muted">
-          Garis putus-putus: ambang label kedua 30%
+        <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
+          <span
+            aria-hidden="true"
+            className="inline-block w-4 border-t-2 border-dashed border-text-secondary"
+          />
+          <span>Ambang label kedua (30%)</span>
         </span>
       </div>
 
       <div
         role="img"
         aria-label={`Grafik tingkat keyakinan per kategori: ${ariaSummary}`}
-        className="h-[248px] w-full min-w-0"
+        className="h-[240px] w-full min-w-0"
       >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
             layout="vertical"
-            margin={{ top: 18, right: 54, left: 4, bottom: 4 }}
+            margin={{ top: 8, right: 56, left: 4, bottom: 4 }}
           >
             <CartesianGrid
               horizontal={false}
@@ -104,7 +108,8 @@ export function ConfidenceBarChart({ probabilities }: ConfidenceBarChartProps) {
             <YAxis
               type="category"
               dataKey="label"
-              width={136}
+              width={148}
+              interval={0}
               tick={{ fill: "var(--text-primary)", fontSize: 12 }}
               axisLine={false}
               tickLine={false}
@@ -118,12 +123,6 @@ export function ConfidenceBarChart({ probabilities }: ConfidenceBarChartProps) {
               stroke="var(--text-secondary)"
               strokeDasharray="4 4"
               strokeWidth={1.5}
-              label={{
-                value: "Ambang label kedua",
-                position: "top",
-                fill: "var(--text-secondary)",
-                fontSize: 11,
-              }}
             />
             <Bar dataKey="percent" radius={[0, 6, 6, 0]} barSize={22}>
               {data.map((entry) => (
@@ -144,23 +143,25 @@ export function ConfidenceBarChart({ probabilities }: ConfidenceBarChartProps) {
         </ResponsiveContainer>
       </div>
 
-      <table className="sr-only">
-        <caption>Tingkat keyakinan per kategori</caption>
-        <thead>
-          <tr>
-            <th>Kategori</th>
-            <th>Tingkat keyakinan</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((row) => (
-            <tr key={row.label}>
-              <td>{row.label}</td>
-              <td>{row.formatted}</td>
+      <div className="sr-only">
+        <table>
+          <caption>Tingkat keyakinan per kategori</caption>
+          <thead>
+            <tr>
+              <th>Kategori</th>
+              <th>Tingkat keyakinan</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((row) => (
+              <tr key={row.label}>
+                <td>{row.label}</td>
+                <td>{row.formatted}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

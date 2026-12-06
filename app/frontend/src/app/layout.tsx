@@ -39,7 +39,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
+      <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased">
         <ThemeProvider>
           <TooltipProvider>
             <ApiHealthProvider>
@@ -53,7 +53,7 @@ export default function RootLayout({
                 <SiteHeader />
                 <main
                   id="main-content"
-                  className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6 sm:py-8"
+                  className="mx-auto w-full max-w-[1200px] min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8"
                 >
                   <ApiColdStartBanner />
                   {children}

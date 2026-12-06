@@ -4,6 +4,9 @@ import {
   Cpu,
   Database,
   GitBranch,
+  Layers,
+  Scale,
+  ShieldCheck,
   Users,
 } from "lucide-react";
 import { LabelChip } from "@/components/label-chip";
@@ -37,24 +40,24 @@ import { LABEL_META, LABELS } from "@/lib/labels";
 
 export default function TentangPage() {
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold text-text-primary">
           Tentang model dan dataset
         </h1>
-        <p className="max-w-3xl text-sm text-text-secondary">
+        <p className="max-w-[70ch] text-sm text-text-secondary">
           Aplikasi klasifikasi ulasan pengguna e-wallet untuk membantu tim produk memilah masukan dari Google Play ke lima kategori pengembangan aplikasi.
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card className="h-full">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base font-semibold text-text-primary">
+            <CardTitle>
               <Database className="size-4 text-brand-accent" aria-hidden="true" />
               <span>Sumber data dan pembagian</span>
             </CardTitle>
-            <CardDescription className="text-sm text-text-secondary">
+            <CardDescription className="max-w-[70ch]">
               Ulasan Google Play untuk {DATASET_STATS.apps.join(", ")}.
             </CardDescription>
           </CardHeader>
@@ -86,18 +89,18 @@ export default function TentangPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
+        <Card className="h-full">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base font-semibold text-text-primary">
+            <CardTitle>
               <Cpu className="size-4 text-brand-accent" aria-hidden="true" />
               <span>Arsitektur inferensi</span>
             </CardTitle>
-            <CardDescription className="text-sm text-text-secondary">
+            <CardDescription className="max-w-[70ch]">
               Model Transformer IndoBERTweet base hasil fine-tuning (notebook 07 v2) yang dijalankan sebagai ONNX int8 di Render Free.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <div className="grid gap-2 text-xs sm:grid-cols-2">
+          <CardContent className="space-y-4 text-sm">
+            <div className="grid gap-3 text-xs sm:grid-cols-2">
               <div className="rounded-[var(--radius-chip)] border border-border bg-surface-subtle/50 p-3">
                 <div className="text-text-muted">Prapemrosesan dan token</div>
                 <div className="mt-1 font-mono font-medium text-text-primary tabular-nums">
@@ -124,7 +127,7 @@ export default function TentangPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-4 pt-1 text-xs">
+            <div className="flex flex-wrap gap-4 text-xs">
               <a
                 href={HF_MODEL_URL}
                 target="_blank"
@@ -147,12 +150,13 @@ export default function TentangPage() {
         </Card>
       </div>
 
-      <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-base font-semibold text-text-primary">
-            Lima kategori resmi
+          <CardTitle>
+            <Layers className="size-4 text-brand-accent" aria-hidden="true" />
+            <span>Lima kategori resmi</span>
           </CardTitle>
-          <CardDescription className="text-sm text-text-secondary">
+          <CardDescription className="max-w-[70ch]">
             Setiap ulasan dipetakan ke lima kategori berikut dengan ikon dan warna tetap.
           </CardDescription>
         </CardHeader>
@@ -171,7 +175,7 @@ export default function TentangPage() {
                   <div className="shrink-0 sm:w-48">
                     <LabelChip label={label} size="sm" />
                   </div>
-                  <p className="text-sm text-text-secondary">
+                  <p className="max-w-[70ch] text-sm text-text-secondary">
                     {meta.description}
                   </p>
                 </div>
@@ -186,12 +190,13 @@ export default function TentangPage() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-base font-semibold text-text-primary">
-            Perbandingan model Part 1 dan Part 2
+          <CardTitle>
+            <Scale className="size-4 text-brand-accent" aria-hidden="true" />
+            <span>Perbandingan model Part 1 dan Part 2</span>
           </CardTitle>
-          <CardDescription className="text-sm text-text-secondary">
+          <CardDescription className="max-w-[70ch]">
             Metrik resmi dari notebook 05 v2, 06 v1, 07 v2, dan 08 v1 pada split data yang sama.
           </CardDescription>
         </CardHeader>
@@ -200,14 +205,14 @@ export default function TentangPage() {
             <Table className="text-[14px]">
               <TableHeader className="bg-surface-subtle">
                 <TableRow className="border-border hover:bg-surface-subtle">
-                  <TableHead>Model</TableHead>
-                  <TableHead>Pendekatan</TableHead>
-                  <TableHead className="text-right">Accuracy uji</TableHead>
-                  <TableHead className="text-right">F1 uji</TableHead>
-                  <TableHead className="text-right">F1 validasi</TableHead>
-                  <TableHead className="text-right">F1 manual</TableHead>
-                  <TableHead className="text-right">Ukuran</TableHead>
-                  <TableHead className="text-right">CPU 2 thread</TableHead>
+                  <TableHead className="font-medium text-text-primary">Model</TableHead>
+                  <TableHead className="font-medium text-text-primary">Pendekatan</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">Accuracy uji</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">F1 uji</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">F1 validasi</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">F1 manual</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">Ukuran</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">CPU 2 thread</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -253,12 +258,13 @@ export default function TentangPage() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-base font-semibold text-text-primary">
-            Verifikasi konversi ONNX dan kuantisasi int8
+          <CardTitle>
+            <ShieldCheck className="size-4 text-brand-accent" aria-hidden="true" />
+            <span>Verifikasi konversi ONNX dan kuantisasi int8</span>
           </CardTitle>
-          <CardDescription className="text-sm text-text-secondary">
+          <CardDescription className="max-w-[70ch]">
             Uji kesesuaian pada 1.000 sampel split uji dengan kuantisasi dinamis QInt8 (reduce_range=True, pengecualian 12 lapisan FFN output).
           </CardDescription>
         </CardHeader>
@@ -267,15 +273,15 @@ export default function TentangPage() {
             <Table className="text-[14px]">
               <TableHeader className="bg-surface-subtle">
                 <TableRow className="border-border hover:bg-surface-subtle">
-                  <TableHead>Mesin inferensi</TableHead>
-                  <TableHead className="text-right">Kesesuaian</TableHead>
-                  <TableHead className="text-right">Selisih prob. maks</TableHead>
-                  <TableHead className="text-right">Accuracy</TableHead>
-                  <TableHead className="text-right">F1 macro</TableHead>
-                  <TableHead className="text-right">Ukuran</TableHead>
-                  <TableHead className="text-right">2 thread</TableHead>
-                  <TableHead className="text-right">1 thread</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead className="font-medium text-text-primary">Mesin inferensi</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">Kesesuaian</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">Selisih prob. maks</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">Accuracy</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">F1 macro</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">Ukuran</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">2 thread</TableHead>
+                  <TableHead className="text-right font-medium text-text-primary">1 thread</TableHead>
+                  <TableHead className="font-medium text-text-primary">Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -321,16 +327,16 @@ export default function TentangPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card className="h-full">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base font-semibold text-text-primary">
+            <CardTitle>
               <AlertTriangle className="size-4 text-brand-accent" aria-hidden="true" />
               <span>Keterbatasan model</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="list-disc space-y-2 pl-5 text-sm text-text-secondary">
+            <ul className="max-w-[70ch] list-disc space-y-2 pl-5 text-sm text-text-secondary">
               {MODEL_LIMITATIONS.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -338,20 +344,20 @@ export default function TentangPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
+        <Card className="h-full">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base font-semibold text-text-primary">
+            <CardTitle>
               <Users className="size-4 text-brand-accent" aria-hidden="true" />
               <span>Anggota Kelompok 2 Praktikum NLP</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-[var(--radius-chip)] border border-border">
+            <div className="overflow-x-auto rounded-[var(--radius-chip)] border border-border">
               <Table className="text-[14px]">
                 <TableHeader className="bg-surface-subtle">
                   <TableRow className="border-border hover:bg-surface-subtle">
-                    <TableHead>Nama</TableHead>
-                    <TableHead className="text-right">NIM</TableHead>
+                    <TableHead className="font-medium text-text-primary">Nama</TableHead>
+                    <TableHead className="text-right font-medium text-text-primary">NIM</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

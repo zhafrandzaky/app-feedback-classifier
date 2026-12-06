@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { BarChart3 } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -126,7 +127,17 @@ export function AppCompositionChart({ items }: AppCompositionChartProps) {
   }, [items]);
 
   if (data.length === 0) {
-    return null;
+    return (
+      <div className="flex h-[200px] flex-col items-center justify-center gap-2 rounded-[var(--radius-chip)] border border-dashed border-border bg-surface-subtle/50 px-4 text-center">
+        <BarChart3 className="size-6 text-text-muted" aria-hidden="true" />
+        <p className="text-sm font-medium text-text-primary">
+          Belum ada data aplikasi e-wallet
+        </p>
+        <p className="text-xs text-text-muted">
+          Unggah berkas CSV dengan kolom app (DANA, GoPay, OVO, ShopeePay) untuk melihat komposisi.
+        </p>
+      </div>
+    );
   }
 
   const ariaSummary = data
@@ -156,7 +167,7 @@ export function AppCompositionChart({ items }: AppCompositionChartProps) {
       <div
         role="img"
         aria-label={`Komposisi kategori per aplikasi: ${ariaSummary}`}
-        style={{ height: `${Math.max(160, data.length * 48 + 40)}px` }}
+        style={{ height: `${Math.max(168, data.length * 48 + 40)}px` }}
         className="w-full min-w-0"
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -181,7 +192,8 @@ export function AppCompositionChart({ items }: AppCompositionChartProps) {
             <YAxis
               type="category"
               dataKey="app"
-              width={92}
+              width={96}
+              interval={0}
               tick={{ fill: "var(--text-primary)", fontSize: 12 }}
               axisLine={false}
               tickLine={false}
@@ -203,29 +215,31 @@ export function AppCompositionChart({ items }: AppCompositionChartProps) {
         </ResponsiveContainer>
       </div>
 
-      <table className="sr-only">
-        <caption>Komposisi kategori per aplikasi</caption>
-        <thead>
-          <tr>
-            <th>Aplikasi</th>
-            {LABELS.map((label) => (
-              <th key={label}>{label}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((row) => (
-            <tr key={row.app}>
-              <td>{row.app}</td>
+      <div className="sr-only">
+        <table>
+          <caption>Komposisi kategori per aplikasi</caption>
+          <thead>
+            <tr>
+              <th>Aplikasi</th>
               {LABELS.map((label) => (
-                <td key={label}>
-                  {row.counts[label]} ({formatPercent(row.counts[label] / row.total, 1)})
-                </td>
+                <th key={label}>{label}</th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((row) => (
+              <tr key={row.app}>
+                <td>{row.app}</td>
+                {LABELS.map((label) => (
+                  <td key={label}>
+                    {row.counts[label]} ({formatPercent(row.counts[label] / row.total, 1)})
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

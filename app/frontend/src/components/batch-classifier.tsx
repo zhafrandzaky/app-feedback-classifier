@@ -4,11 +4,13 @@ import * as React from "react";
 import Papa from "papaparse";
 import {
   AlertCircle,
+  BarChart3,
   Download,
   FileSpreadsheet,
   Loader2,
   PlusCircle,
   ScanSearch,
+  Table2,
   Upload,
   XCircle,
 } from "lucide-react";
@@ -17,7 +19,13 @@ import { LabelChip } from "@/components/label-chip";
 import { useRecap } from "@/components/recap-provider";
 import { ResultsTable } from "@/components/results-table";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -304,8 +312,8 @@ export function BatchClassifier() {
 
   return (
     <div className="space-y-6">
-      <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
-        <CardContent className="space-y-4 pt-6">
+      <Card>
+        <CardContent className="space-y-4">
           <Tabs
             value={inputMode}
             onValueChange={(value) => {
@@ -401,7 +409,6 @@ export function BatchClassifier() {
                   type="button"
                   variant="outline"
                   onClick={() => fileInputRef.current?.click()}
-                  className="rounded-[var(--radius-chip)]"
                 >
                   <Upload className="size-4" aria-hidden="true" />
                   <span>Pilih file</span>
@@ -419,7 +426,7 @@ export function BatchClassifier() {
           <div className="flex flex-col gap-3 border-t border-border/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <label
               htmlFor="auto-add-recap"
-              className="flex cursor-pointer items-center gap-2.5 text-sm text-text-primary"
+              className="flex cursor-pointer items-center gap-2 text-sm text-text-primary"
             >
               <Switch
                 id="auto-add-recap"
@@ -435,7 +442,6 @@ export function BatchClassifier() {
                   type="button"
                   variant="outline"
                   onClick={handleCancel}
-                  className="rounded-[var(--radius-chip)]"
                 >
                   <XCircle className="size-4" aria-hidden="true" />
                   <span>Batalkan</span>
@@ -445,7 +451,7 @@ export function BatchClassifier() {
                 type="button"
                 onClick={() => void handleRunBatch()}
                 disabled={running}
-                className="rounded-[var(--radius-chip)] bg-primary px-4 text-primary-foreground hover:bg-[var(--brand-accent-hover)]"
+                className="px-4"
               >
                 {running ? (
                   <Loader2
@@ -493,16 +499,17 @@ export function BatchClassifier() {
       </Card>
 
       {results.length > 0 && (
-        <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
-          <CardContent className="space-y-5 pt-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-0.5">
-                <h2 className="text-base font-semibold text-text-primary">
-                  Hasil klasifikasi ({formatInteger(results.length)} ulasan)
-                </h2>
-                <p className="text-xs text-text-secondary">
-                  Klik judul kolom untuk mengurutkan atau buka ulasan penuh per baris.
-                </p>
+        <>
+          <Card>
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <CardTitle>
+                  <BarChart3 className="size-4 text-brand-accent" aria-hidden="true" />
+                  <span>Ringkasan hasil ({formatInteger(results.length)} ulasan)</span>
+                </CardTitle>
+                <CardDescription>
+                  Sebaran jumlah prediksi per kategori pada proses ini.
+                </CardDescription>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {!autoAddToRecap && (
@@ -512,7 +519,6 @@ export function BatchClassifier() {
                     size="sm"
                     disabled={addedCurrentBatch}
                     onClick={handleManualAddToRecap}
-                    className="rounded-[var(--radius-chip)]"
                   >
                     <PlusCircle className="size-4" aria-hidden="true" />
                     <span>
@@ -532,19 +538,17 @@ export function BatchClassifier() {
                       "hasil-klasifikasi-ulasan.csv"
                     )
                   }
-                  className="rounded-[var(--radius-chip)]"
                 >
                   <Download className="size-4" aria-hidden="true" />
                   <span>Unduh hasil (CSV)</span>
                 </Button>
               </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
+            </CardHeader>
+            <CardContent className="flex flex-wrap gap-2">
               {miniCounts.map((entry) => (
                 <div
                   key={entry.label}
-                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-chip)] border border-border bg-surface-subtle/50 px-2 py-1"
+                  className="inline-flex items-center gap-2 rounded-[var(--radius-chip)] border border-border bg-surface-subtle/50 px-2.5 py-1"
                 >
                   <LabelChip label={entry.label} size="sm" />
                   <span className="font-mono text-xs font-semibold text-text-primary tabular-nums">
@@ -552,11 +556,24 @@ export function BatchClassifier() {
                   </span>
                 </div>
               ))}
-            </div>
+            </CardContent>
+          </Card>
 
-            <ResultsTable rows={results} />
-          </CardContent>
-        </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <Table2 className="size-4 text-brand-accent" aria-hidden="true" />
+                <span>Daftar hasil klasifikasi</span>
+              </CardTitle>
+              <CardDescription>
+                Klik judul kolom untuk mengurutkan atau buka ulasan penuh per baris.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ResultsTable rows={results} />
+            </CardContent>
+          </Card>
+        </>
       )}
     </div>
   );

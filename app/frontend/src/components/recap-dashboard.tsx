@@ -2,7 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { BarChart3, Download, Trash2 } from "lucide-react";
+import {
+  BarChart3,
+  Download,
+  History,
+  Layers,
+  Trash2,
+  TrendingUp,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   AppCompositionChart,
@@ -13,7 +20,7 @@ import { ConfidenceHistogramChart } from "@/components/charts/confidence-histogr
 import { LabelChip } from "@/components/label-chip";
 import { useRecap } from "@/components/recap-provider";
 import { ResultsTable } from "@/components/results-table";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -35,6 +42,7 @@ import { Switch } from "@/components/ui/switch";
 import { downloadPredictionsCsv } from "@/lib/csv-export";
 import { formatInteger, formatPercent } from "@/lib/format";
 import { LABELS, type Label } from "@/lib/labels";
+import { cn } from "@/lib/utils";
 
 export function RecapDashboard() {
   const { items, clearRecap } = useRecap();
@@ -92,8 +100,8 @@ export function RecapDashboard() {
 
   if (items.length === 0) {
     return (
-      <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
-        <CardContent className="flex flex-col items-center justify-center gap-4 py-14 text-center">
+      <Card>
+        <CardContent className="flex min-h-[280px] flex-col items-center justify-center gap-4 py-10 text-center">
           <div className="inline-flex size-12 items-center justify-center rounded-[var(--radius-panel)] bg-surface-subtle text-text-muted">
             <BarChart3 className="size-6" aria-hidden="true" />
           </div>
@@ -105,81 +113,100 @@ export function RecapDashboard() {
               Belum ada ulasan yang diprediksi. Mulai dari halaman Klasifikasi.
             </p>
           </div>
-          <Button
-            render={<Link href="/" />}
-            className="rounded-[var(--radius-chip)] bg-primary px-4 text-primary-foreground hover:bg-[var(--brand-accent-hover)]"
+          <Link
+            href="/"
+            className={cn(
+              buttonVariants({ variant: "default" }),
+              "rounded-[var(--radius-chip)] px-4"
+            )}
           >
             Buka halaman Klasifikasi
-          </Button>
+          </Link>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs text-text-muted">
+        <Card className="h-full justify-between">
+          <CardHeader>
+            <CardDescription className="text-xs font-medium text-text-muted">
               Total ulasan
             </CardDescription>
-            <CardTitle className="font-mono text-2xl font-semibold text-text-primary tabular-nums">
+          </CardHeader>
+          <CardContent className="space-y-1">
+            <div className="font-mono text-2xl font-semibold text-text-primary tabular-nums">
               {formatInteger(summary.total)}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-
-        <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs text-text-muted">
-              Kategori terbanyak
-            </CardDescription>
-            <div className="pt-1">
-              <LabelChip label={summary.topLabel} size="sm" />
             </div>
-          </CardHeader>
-          <CardContent className="pt-0 font-mono text-xs text-text-secondary tabular-nums">
-            {formatInteger(summary.topCount)} ulasan
+            <div className="text-xs text-text-secondary">
+              Tersimpan di sesi lokal
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs text-text-muted">
-              Rata-rata keyakinan
+        <Card className="h-full justify-between">
+          <CardHeader>
+            <CardDescription className="text-xs font-medium text-text-muted">
+              Kategori terbanyak
             </CardDescription>
-            <CardTitle className="font-mono text-2xl font-semibold text-text-primary tabular-nums">
-              {formatPercent(summary.averageConfidence, 1)}
-            </CardTitle>
           </CardHeader>
+          <CardContent className="space-y-1.5">
+            <LabelChip label={summary.topLabel} size="sm" />
+            <div className="font-mono text-xs text-text-secondary tabular-nums">
+              {formatInteger(summary.topCount)} ulasan
+            </div>
+          </CardContent>
         </Card>
 
-        <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs text-text-muted">
+        <Card className="h-full justify-between">
+          <CardHeader>
+            <CardDescription className="text-xs font-medium text-text-muted">
+              Rata-rata keyakinan
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            <div className="font-mono text-2xl font-semibold text-text-primary tabular-nums">
+              {formatPercent(summary.averageConfidence, 1)}
+            </div>
+            <div className="text-xs text-text-secondary">
+              Seluruh kategori utama
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="h-full justify-between">
+          <CardHeader>
+            <CardDescription className="text-xs font-medium text-text-muted">
               Ulasan dengan label kedua
             </CardDescription>
-            <CardTitle className="font-mono text-2xl font-semibold text-text-primary tabular-nums">
-              {formatInteger(summary.secondLabelCount)}
-            </CardTitle>
           </CardHeader>
+          <CardContent className="space-y-1">
+            <div className="font-mono text-2xl font-semibold text-text-primary tabular-nums">
+              {formatInteger(summary.secondLabelCount)}
+            </div>
+            <div className="font-mono text-xs text-text-secondary tabular-nums">
+              Ambang minimal 30,0%
+            </div>
+          </CardContent>
         </Card>
       </div>
 
-      <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
+      <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-0.5">
-            <CardTitle className="text-base font-semibold text-text-primary">
-              Jumlah ulasan per kategori
+          <div className="space-y-1">
+            <CardTitle>
+              <BarChart3 className="size-4 text-brand-accent" aria-hidden="true" />
+              <span>Jumlah ulasan per kategori</span>
             </CardTitle>
-            <CardDescription className="text-xs text-text-secondary">
+            <CardDescription>
               Diurutkan dari jumlah terbanyak.
             </CardDescription>
           </div>
           <label
             htmlFor="include-second-label-switch"
-            className="flex cursor-pointer items-center gap-2.5 text-sm text-text-primary"
+            className="flex cursor-pointer items-center gap-2 text-sm text-text-primary"
           >
             <Switch
               id="include-second-label-switch"
@@ -206,12 +233,13 @@ export function RecapDashboard() {
         }`}
       >
         {showAppComposition && (
-          <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
+          <Card className="h-full">
             <CardHeader>
-              <CardTitle className="text-base font-semibold text-text-primary">
-                Komposisi kategori per aplikasi
+              <CardTitle>
+                <Layers className="size-4 text-brand-accent" aria-hidden="true" />
+                <span>Komposisi kategori per aplikasi</span>
               </CardTitle>
-              <CardDescription className="text-xs text-text-secondary">
+              <CardDescription>
                 Persentase distribusi kategori untuk setiap aplikasi e-wallet pada kolom app.
               </CardDescription>
             </CardHeader>
@@ -221,12 +249,13 @@ export function RecapDashboard() {
           </Card>
         )}
 
-        <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
+        <Card className="h-full">
           <CardHeader>
-            <CardTitle className="text-base font-semibold text-text-primary">
-              Sebaran keyakinan
+            <CardTitle>
+              <TrendingUp className="size-4 text-brand-accent" aria-hidden="true" />
+              <span>Sebaran keyakinan</span>
             </CardTitle>
-            <CardDescription className="text-xs text-text-secondary">
+            <CardDescription>
               Distribusi tingkat keyakinan prediksi ke lima rentang persentase.
             </CardDescription>
           </CardHeader>
@@ -236,13 +265,14 @@ export function RecapDashboard() {
         </Card>
       </div>
 
-      <Card className="rounded-[var(--radius-panel)] border-border bg-surface shadow-none">
+      <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-0.5">
-            <CardTitle className="text-base font-semibold text-text-primary">
-              Riwayat prediksi sesi
+          <div className="space-y-1">
+            <CardTitle>
+              <History className="size-4 text-brand-accent" aria-hidden="true" />
+              <span>Riwayat prediksi sesi</span>
             </CardTitle>
-            <CardDescription className="text-xs text-text-secondary">
+            <CardDescription>
               Disimpan lokal di browser (maksimal 2.000 ulasan) dan tidak dikirim ke server.
             </CardDescription>
           </div>
@@ -254,7 +284,6 @@ export function RecapDashboard() {
               onClick={() =>
                 downloadPredictionsCsv(items, "rekap-klasifikasi-ulasan.csv")
               }
-              className="rounded-[var(--radius-chip)]"
             >
               <Download className="size-4" aria-hidden="true" />
               <span>Unduh rekap (CSV)</span>
@@ -262,14 +291,7 @@ export function RecapDashboard() {
 
             <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
               <DialogTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    className="rounded-[var(--radius-chip)]"
-                  />
-                }
+                render={<Button type="button" variant="destructive" size="sm" />}
               >
                 <Trash2 className="size-4" aria-hidden="true" />
                 <span>Hapus rekap</span>
@@ -284,13 +306,7 @@ export function RecapDashboard() {
                 </DialogHeader>
                 <DialogFooter>
                   <DialogClose
-                    render={
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="rounded-[var(--radius-chip)]"
-                      />
-                    }
+                    render={<Button type="button" variant="outline" />}
                   >
                     Batal
                   </DialogClose>
@@ -298,7 +314,6 @@ export function RecapDashboard() {
                     type="button"
                     variant="destructive"
                     onClick={handleDeleteAll}
-                    className="rounded-[var(--radius-chip)]"
                   >
                     Hapus seluruhnya
                   </Button>
