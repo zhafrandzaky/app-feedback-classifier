@@ -5,7 +5,7 @@ import {
   type HealthResponse,
   type PredictResponse,
 } from "@/lib/api-types";
-import { API_URL } from "@/lib/config";
+import { API_PROXY_PREFIX } from "@/lib/config";
 
 const DEFAULT_TIMEOUT_MS = 60_000;
 
@@ -28,14 +28,6 @@ async function requestJson<T>(
   init: RequestInit = {},
   externalSignal?: AbortSignal
 ): Promise<T> {
-  if (!API_URL) {
-    throw new ApiError(
-      "Alamat API belum dikonfigurasi. Atur NEXT_PUBLIC_API_URL terlebih dahulu.",
-      "CONFIG_ERROR",
-      0
-    );
-  }
-
   const controller = new AbortController();
   let timedOut = false;
 
@@ -57,7 +49,7 @@ async function requestJson<T>(
   }
 
   try {
-    const response = await fetch(`${API_URL}${path}`, {
+    const response = await fetch(`${API_PROXY_PREFIX}${path}`, {
       ...init,
       headers: {
         "Content-Type": "application/json",
@@ -115,7 +107,7 @@ async function requestJson<T>(
       throw new ApiError("Permintaan dibatalkan.", "NETWORK_ERROR", 0);
     }
     throw new ApiError(
-      "Tidak dapat terhubung ke server API. Periksa koneksi atau status layanan.",
+      "Koneksi ke server terblokir. Nonaktifkan pemblokir iklan untuk situs ini.",
       "NETWORK_ERROR",
       0
     );

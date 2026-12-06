@@ -3,12 +3,13 @@ const rawApiUrl = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/+$/,
 if (!rawApiUrl) {
   console.error(
     "[config] NEXT_PUBLIC_API_URL belum diatur. " +
-      "Atur variabel lingkungan NEXT_PUBLIC_API_URL (misalnya di .env.local atau pengaturan Vercel) " +
-      "agar aplikasi dapat menghubungi API inferensi."
+      "Atur variabel lingkungan API_URL dan NEXT_PUBLIC_API_URL (misalnya di .env.local atau pengaturan Vercel sebelum build) " +
+      "agar proxy dan aplikasi dapat menghubungi API inferensi."
   );
 }
 
 export const API_URL = rawApiUrl;
+export const API_PROXY_PREFIX = "/api/backend";
 export const isApiConfigured = API_URL.length > 0;
 
 export function getApiUrl(): string {
