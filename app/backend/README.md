@@ -120,13 +120,18 @@ Backend dikonfigurasi melalui Blueprint [`render.yaml`](../../render.yaml) di ro
 
 Catatan penting untuk Render Free (RAM 512 MB):
 
-- Citra memakai model terkuantisasi `model_quantized.onnx` (int8, 187,51 MB) dengan `ORT_THREADS=1` dan 1 worker Gunicorn; model fp32 (421,96 MB) tidak muat di batas RAM 512 MB.
+- Citra memakai model terkuantisasi `model_quantized.onnx` (int8, `reduce_range=True` rentang bobot `[-64, 64]`, 187,51 MB) bersama `session.x64quantprecision = "1"`, `ORT_THREADS=1`, dan 1 worker Gunicorn untuk mencegah saturasi 16-bit (`VPMADDUBSW`) pada CPU non-VNNI; model fp32 (421,96 MB) tidak muat di batas RAM 512 MB.
 - Berkas model diunduh saat tahap *build* Docker (`python scripts/download_model.py`) agar *cold start* tidak mengunduh ulang dari Hugging Face Hub.
-- Uji kontainer lokal mencatat konsumsi memori sebesar 361,6 MiB setelah satu prediksi.
+- Konsumsi memori dari uji kontainer Docker lokal (`docker stats --no-stream`) tercatat sebesar 361,6 MiB setelah satu prediksi (tab Metrics memori di dasbor Render hanya tersedia pada paket berbayar).
+
+Layanan produksi aktif:
+
+- URL publik: `https://app-feedback-api.onrender.com`
+- Hasil verifikasi langsung setelah *redeploy* (6 Des 2026): `GET /health` mengembalikan `200 OK` (`engine: onnx-int8`, `ready: true`, HTTP `0,201 s`); uji `POST /predict` pada 5 contoh resmi plus kalimat uji keluar-sendiri cocok 100% dengan prediksi lokal (selisih probabilitas maksimal `0,0005`, `elapsed_ms` server `49,6`–`165,6 ms`, HTTP total `188,7`–`372,1 ms`).
 
 Langkah deploy melalui Render Dashboard:
 
 1. Buka Render Dashboard, pilih **New** > **Blueprint**.
 2. Pilih repositori `app-feedback-classifier` dan branch `feat/app-ui`, lalu klik **Apply**.
-3. Setelah status layanan menjadi **Live**, catat URL publik (berbentuk `https://app-feedback-api.onrender.com` atau dengan akhiran acak) di bagian ini dan di [docs/09-part2-roadmap.md](../../docs/09-part2-roadmap.md).
+3. Setelah status layanan menjadi **Live**, periksa `/health` dan `/predict` untuk memastikan respons sesuai dengan lokal.
 4. Setelah pull request `feat/app-ui` digabung ke `main`, perbarui nilai `branch` di `render.yaml` dari `feat/app-ui` menjadi `main`.
