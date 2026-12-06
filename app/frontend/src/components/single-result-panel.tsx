@@ -17,7 +17,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { PredictResponse } from "@/lib/api-types";
-import { formatPercentWords } from "@/lib/format";
+import { formatPercent, formatPercentWords } from "@/lib/format";
 import { LABEL_META } from "@/lib/labels";
 
 interface SingleResultPanelProps {
@@ -129,8 +129,11 @@ export function SingleResultPanel({
                 <div className="text-xs font-medium text-text-muted">
                   Tingkat keyakinan
                 </div>
-                <div className="font-mono text-2xl font-semibold text-text-primary tabular-nums">
-                  {formatPercentWords(result.confidence, 1)}
+                <div
+                  aria-label={`Tingkat keyakinan ${formatPercentWords(result.confidence, 1)}`}
+                  className="font-mono text-2xl font-semibold text-text-primary tabular-nums"
+                >
+                  {formatPercent(result.confidence, 1)}
                 </div>
               </div>
             </div>
@@ -150,10 +153,12 @@ export function SingleResultPanel({
                   className="inline-flex items-center gap-1.5 rounded-[var(--radius-chip)] border px-2.5 py-1 text-xs font-medium"
                 >
                   <SecondIcon className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span>
+                  <span
+                    aria-label={`Juga terkait ${result.second_label.label} ${formatPercentWords(result.second_label.probability, 1)}`}
+                  >
                     Juga terkait: {result.second_label.label}{" "}
                     <span className="font-mono tabular-nums">
-                      {formatPercentWords(result.second_label.probability, 1)}
+                      {formatPercent(result.second_label.probability, 1)}
                     </span>
                   </span>
                 </span>
