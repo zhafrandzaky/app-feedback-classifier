@@ -138,11 +138,10 @@ export const MODEL_LIMITATIONS: readonly string[] = [
   "Tingkat keyakinan tinggi dari model tidak selalu menjamin prediksi benar, terutama pada ulasan singkat, sarkasme, atau topik campuran.",
 ];
 
-// Lengkapi NIM masing-masing anggota sebelum pengumpulan final.
 export const TEAM_MEMBERS: readonly TeamMember[] = [
-  { name: "Muhammad Zhafran Dzaky", nim: "Diisi tim" },
-  { name: "Lufiana", nim: "Diisi tim" },
-  { name: "Muh. Farhan Ramadhan", nim: "Diisi tim" },
+  { name: "Muhammad Zhafran Dzaky", nim: "60200124161" },
+  { name: "Lufiana", nim: "60200124137" },
+  { name: "Muh Farhan Ramadhan", nim: "60200124065" },
 ];
 
 export const BACKEND_PUBLIC_URL = "https://app-feedback-api.onrender.com";
