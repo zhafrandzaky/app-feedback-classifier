@@ -29,6 +29,8 @@ interface CategoryDatum {
   secondaryCount: number;
   totalCount: number;
   endLabel: string;
+  primaryEndLabel: string;
+  secondaryEndLabel: string;
   color: string;
 }
 
@@ -90,12 +92,15 @@ export function CategoryCountChart({
         : 0;
       const totalCount = primaryCount + secondaryCount;
       const share = totalItems > 0 ? totalCount / totalItems : 0;
+      const endLabel = `${formatInteger(totalCount)} (${formatPercent(share, 1)})`;
       return {
         label,
         primaryCount,
         secondaryCount,
         totalCount,
-        endLabel: `${formatInteger(totalCount)} (${formatPercent(share, 1)})`,
+        endLabel,
+        primaryEndLabel: !includeSecondLabel || secondaryCount === 0 ? endLabel : "",
+        secondaryEndLabel: includeSecondLabel && secondaryCount > 0 ? endLabel : "",
         color: LABEL_META[label].colorVar,
       };
     }).sort((a, b) => b.totalCount - a.totalCount);
@@ -120,6 +125,8 @@ export function CategoryCountChart({
   }
 
   const maxCount = Math.max(1, ...data.map((entry) => entry.totalCount));
+  const hasAnySecondary =
+    includeSecondLabel && data.some((entry) => entry.secondaryCount > 0);
   const ariaSummary = data
     .map((entry) => `${entry.label} ${entry.endLabel}`)
     .join(", ");
@@ -131,16 +138,16 @@ export function CategoryCountChart({
           <div className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="size-3 rounded-[2px] bg-brand-accent"
+              className="inline-block h-3 w-4 rounded-[3px] bg-text-secondary"
             />
-            <span>Label utama</span>
+            <span>Label utama (warna penuh)</span>
           </div>
           <div className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="size-3 rounded-[2px] bg-brand-accent opacity-45"
+              className="inline-block h-3 w-4 rounded-[3px] border border-text-secondary/55 bg-text-secondary/45"
             />
-            <span>Label kedua</span>
+            <span>Label kedua (opasitas 45%)</span>
           </div>
         </div>
       )}
@@ -188,30 +195,30 @@ export function CategoryCountChart({
               dataKey="primaryCount"
               name="Label utama"
               stackId="count"
-              radius={includeSecondLabel ? [0, 0, 0, 0] : [0, 6, 6, 0]}
+              isAnimationActive={false}
+              radius={hasAnySecondary ? [0, 0, 0, 0] : [0, 6, 6, 0]}
               barSize={compact ? 18 : 22}
             >
               {data.map((entry) => (
                 <Cell key={`${entry.label}-primary`} fill={entry.color} />
               ))}
-              {!includeSecondLabel && (
-                <LabelList
-                  dataKey="endLabel"
-                  position="right"
-                  style={{
-                    fill: "var(--text-primary)",
-                    fontSize: 12,
-                    fontFamily: "var(--font-mono)",
-                    fontVariantNumeric: "tabular-nums",
-                  }}
-                />
-              )}
+              <LabelList
+                dataKey="primaryEndLabel"
+                position="right"
+                style={{
+                  fill: "var(--text-primary)",
+                  fontSize: 12,
+                  fontFamily: "var(--font-mono)",
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              />
             </Bar>
             {includeSecondLabel && (
               <Bar
                 dataKey="secondaryCount"
                 name="Label kedua"
                 stackId="count"
+                isAnimationActive={false}
                 radius={[0, 6, 6, 0]}
                 barSize={compact ? 18 : 22}
               >
@@ -223,7 +230,7 @@ export function CategoryCountChart({
                   />
                 ))}
                 <LabelList
-                  dataKey="endLabel"
+                  dataKey="secondaryEndLabel"
                   position="right"
                   style={{
                     fill: "var(--text-primary)",
