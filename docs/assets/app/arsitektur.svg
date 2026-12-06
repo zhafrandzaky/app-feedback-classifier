@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" width="1120" height="340" role="img" aria-label="Diagram arsitektur sistem klasifikasi ulasan e-wallet">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#1d4ed8" />
+    </marker>
+  </defs>
+
+  <style>
+    .bg { fill: #f7f9fc; }
+    .box { fill: #ffffff; stroke: #d8e0ec; stroke-width: 1.5; }
+    .box-accent { fill: #ffffff; stroke: #1d4ed8; stroke-width: 1.5; }
+    .box-subtle { fill: #eef2f7; stroke: #d8e0ec; stroke-width: 1.5; }
+    .title {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      fill: #131b2e;
+    }
+    .sub {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      fill: #475569;
+    }
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 500;
+      fill: #1d4ed8;
+    }
+    .edge-label {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      fill: #475569;
+    }
+    .edge { stroke: #475569; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+    .edge-dashed { stroke: #1d4ed8; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; marker-end: url(#arrow-accent); }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1120" height="340" rx="12" />
+
+  <!-- Box 1: Pengguna -->
+  <rect class="box" x="32" y="48" width="210" height="104" rx="10" />
+  <text class="title" x="137" y="84" text-anchor="middle">Pengguna</text>
+  <text class="sub" x="137" y="106" text-anchor="middle">Browser Desktop / Seluler</text>
+  <text class="mono" x="137" y="128" text-anchor="middle">Satu ulasan &amp; unggah CSV</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line class="edge" x1="242" y1="100" x2="294" y2="100" />
+  <text class="edge-label" x="268" y="88" text-anchor="middle">HTTPS</text>
+
+  <!-- Box 2: Next.js (Vercel) -->
+  <rect class="box-accent" x="298" y="48" width="236" height="104" rx="10" />
+  <text class="title" x="416" y="82" text-anchor="middle">Next.js (Vercel)</text>
+  <text class="sub" x="416" y="104" text-anchor="middle">Proxy same-origin Rewrites</text>
+  <text class="mono" x="416" y="128" text-anchor="middle">/api/backend/:path*</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line class="edge" x1="534" y1="100" x2="586" y2="100" />
+  <text class="edge-label" x="560" y="88" text-anchor="middle">JSON</text>
+
+  <!-- Box 3: Flask API (Render) -->
+  <rect class="box" x="590" y="48" width="224" height="104" rx="10" />
+  <text class="title" x="702" y="82" text-anchor="middle">Flask API (Render)</text>
+  <text class="sub" x="702" y="104" text-anchor="middle">Gunicorn 1w x 2t (512 MB)</text>
+  <text class="mono" x="702" y="128" text-anchor="middle">/health, /predict, /batch</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line class="edge" x1="814" y1="100" x2="862" y2="100" />
+  <text class="edge-label" x="838" y="88" text-anchor="middle">Batch 8</text>
+
+  <!-- Box 4: ONNX Runtime + IndoBERTweet int8 -->
+  <rect class="box" x="866" y="48" width="222" height="104" rx="10" />
+  <text class="title" x="977" y="80" text-anchor="middle">ONNX Runtime</text>
+  <text class="sub" x="977" y="102" text-anchor="middle">IndoBERTweet int8 (QInt8)</text>
+  <text class="mono" x="977" y="126" text-anchor="middle">clean_light &amp; max_len 128</text>
+
+  <!-- Bottom Box: Hugging Face Hub -->
+  <rect class="box-subtle" x="518" y="220" width="368" height="84" rx="10" />
+  <text class="title" x="702" y="248" text-anchor="middle">Hugging Face Hub</text>
+  <text class="mono" x="702" y="270" text-anchor="middle">ziona-zyy/indobertweet-app-feedback-ewallet</text>
+  <text class="sub" x="702" y="290" text-anchor="middle">Subfolder onnx/ (reduce_range=True, 187,51 MB)</text>
+
+  <!-- Dashed Arrow HF Hub -> Flask API -->
+  <line class="edge-dashed" x1="702" y1="220" x2="702" y2="156" />
+  <text class="edge-label" x="716" y="192" text-anchor="start">Unduh model saat build Docker (187,51 MB)</text>
+</svg>

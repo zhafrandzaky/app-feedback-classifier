@@ -1,0 +1,32 @@
+{
+  "text": "Setelah update kemarin aplikasi sering keluar sendiri dan error terus pas mau scan QRIS.",
+  "clean_text": "setelah update kemarin aplikasi sering keluar sendiri dan error terus pas mau scan qris.",
+  "label": "Bug Aplikasi",
+  "confidence": 0.9992,
+  "probabilities": [
+    {
+      "label": "Permintaan Fitur",
+      "probability": 0.0001
+    },
+    {
+      "label": "Bug Aplikasi",
+      "probability": 0.9992
+    },
+    {
+      "label": "Desain Antarmuka",
+      "probability": 0.0001
+    },
+    {
+      "label": "Performa Aplikasi",
+      "probability": 0.0005
+    },
+    {
+      "label": "Keamanan Aplikasi",
+      "probability": 0.0001
+    }
+  ],
+  "second_label": null,
+  "low_confidence": false,
+  "truncated": false,
+  "elapsed_ms": 254.1
+}
